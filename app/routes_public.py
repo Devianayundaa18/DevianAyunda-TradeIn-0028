@@ -167,15 +167,29 @@ def akun():
         flash("Silakan masuk terlebih dahulu untuk melihat riwayat pengajuan Anda.", "info")
         return redirect(url_for("public.login", next="/akun"))
     conn = db.get_db()
+    # Pastikan akun pelanggan ada di database instance ini (Vercel serverless punya
+    # /tmp terpisah per instance), lalu pakai id lokal untuk menautkan pengajuan.
+    lokal = conn.execute("SELECT id FROM customers WHERE email = ?", (customer["email"],)).fetchone()
+    if lokal is None:
+        waktu = iso_wita(now_wita())
+        cur = conn.execute(
+            "INSERT INTO customers (nama, email, telepon, dibuat_pada, terakhir_masuk) VALUES (?, ?, ?, ?, ?)",
+            (customer["nama"], customer["email"], customer["telepon"], waktu, waktu),
+        )
+        local_id = cur.lastrowid
+    else:
+        local_id = lokal["id"]
+    if session.get("customer_id") != local_id:
+        session["customer_id"] = local_id
     # Tautkan pengajuan lama dengan kontak email sama agar ikut tampil dalam riwayat.
     conn.execute(
         "UPDATE tradeins SET customer_id = ? WHERE customer_id IS NULL AND lower(kontak) = ?",
-        (customer["id"], customer["email"]),
+        (local_id, customer["email"]),
     )
     rows = conn.execute(
         "SELECT * FROM tradeins WHERE customer_id = ? OR lower(kontak) = ? "
         "ORDER BY dibuat_pada DESC, id DESC",
-        (customer["id"], customer["email"]),
+        (local_id, customer["email"]),
     ).fetchall()
     return render_template(
         "akun.html", customer=customer, rows=rows,

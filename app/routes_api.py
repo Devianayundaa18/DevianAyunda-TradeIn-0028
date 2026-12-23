@@ -1,6 +1,8 @@
 """API JSON publik: model, estimasi, pengajuan, pelacakan, pembatalan."""
 from __future__ import annotations
 
+import sqlite3
+
 from flask import Blueprint, current_app, jsonify, request, session
 
 from ml.catalog import KATEGORI, SUMBER_DATA, TANGGAL_DATA
@@ -176,17 +178,53 @@ def post_tradein():
                       "Estimasi tidak dapat dihitung saat ini. Silakan coba lagi beberapa saat lagi.", 503)
 
     estimasi = estimate(clean, model_row["harga_dasar"], model_row["kategori"], doc)["estimasi"]
-    row, created = create_tradein(
-        conn,
-        model_row=model_row,
-        kondisi=clean,
-        sub=clean_sub,
-        estimasi=estimasi,
-        idempotency_key=clean_sub["idempotency_key"],
-        now=now_wita(),
-        oleh="pelanggan",
-        customer_id=session.get("customer_id"),
-    )
+
+    # Pastikan akun pelanggan ada di database instance ini. Di Vercel serverless,
+    # setiap instance punya /tmp sendiri sehingga customer_id dari cookie sesi bisa
+    # belum ada di database lokal (cold start) dan menyebabkan pelanggaran foreign key.
+    customer_id = None
+    customer_email = (session.get("customer_email") or "").strip().lower()
+    if customer_email and (session.get("customer_id") or session.get("customer_nama")):
+        lokal = conn.execute("SELECT id FROM customers WHERE email = ?", (customer_email,)).fetchone()
+        if lokal is not None:
+            customer_id = lokal["id"]
+        else:
+            waktu = now_wita()
+            cur = conn.execute(
+                "INSERT INTO customers (nama, email, telepon, dibuat_pada, terakhir_masuk) VALUES (?, ?, ?, ?, ?)",
+                (session.get("customer_nama") or "Pelanggan", customer_email,
+                 session.get("customer_telepon") or "", waktu.isoformat(timespec="seconds"),
+                 waktu.isoformat(timespec="seconds")),
+            )
+            customer_id = cur.lastrowid
+        if session.get("customer_id") != customer_id:
+            session["customer_id"] = customer_id
+
+    try:
+        row, created = create_tradein(
+            conn,
+            model_row=model_row,
+            kondisi=clean,
+            sub=clean_sub,
+            estimasi=estimasi,
+            idempotency_key=clean_sub["idempotency_key"],
+            now=now_wita(),
+            oleh="pelanggan",
+            customer_id=customer_id,
+        )
+    except sqlite3.IntegrityError:
+        # Fallback terakhir: jangan gagalkan pengajuan hanya karena tautan akun.
+        row, created = create_tradein(
+            conn,
+            model_row=model_row,
+            kondisi=clean,
+            sub=clean_sub,
+            estimasi=estimasi,
+            idempotency_key=clean_sub["idempotency_key"],
+            now=now_wita(),
+            oleh="pelanggan",
+            customer_id=None,
+        )
     body = serialize_tradein_public(row, db.get_logs(conn, row["id"]))
     body["pesan"] = "Pengajuan diterima. Simpan kode Anda untuk melacak status."
     body["baru"] = created

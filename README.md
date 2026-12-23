@@ -298,6 +298,12 @@ Langkah deploy: push ke GitHub → Vercel **Add New Project → Import Git Repos
 Deploy (tanpa Build Command/Output Directory, framework preset Flask/Python terdeteksi dari
 `vercel.json`). Disarankan menambahkan env `SECRET_KEY` di pengaturan proyek Vercel.
 
+> **Penting untuk pengajuan di Vercel:** setiap instance serverless memiliki `/tmp` sendiri. Bila
+> pengajuan dikirim ke instance yang baru (cold start), akun pelanggan dari cookie sesi mungkin belum
+> ada di database lokal instance tersebut. Aplikasi otomatis membuat ulang baris `customers` lokal
+> berdasarkan data sesi sebelum menyimpan pengajuan, sehingga foreign key `customer_id` tidak gagal
+> (tidak lagi muncul "Terjadi kesalahan pada server").
+
 > **Penting untuk admin di Vercel:** setiap instance serverless memiliki `/tmp` sendiri, sehingga
 > `secret.key` acak per instance membuat cookie sesi & token CSRF admin tidak cocok (halaman
 > **400 "Permintaan tidak valid"** saat login admin). Karena itu, bila `SECRET_KEY` tidak diset di

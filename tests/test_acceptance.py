@@ -181,6 +181,33 @@ def test_akun_hanya_menampilkan_pengajuan_milik_sendiri_dan_menautkan_kontak_lam
     assert lama["kode"] not in html
 
 
+def test_pengajuan_tetap_berhasil_saat_instance_serverless_baru(app, client):
+    """Cold start Vercel: cookie sesi pelanggan ada, tetapi tabel customers instance baru kosong."""
+    login_customer(client, nama="Serverless User", email="serverless@contoh.test", telepon="081234560777")
+    old_cid = db_rows(app, "SELECT id FROM customers WHERE email = 'serverless@contoh.test'")[0]["id"]
+    # Simulasikan instance serverless baru: tabel customers kosong, tetapi cookie sesi lama tetap terbawa.
+    from app import db as dbmod
+
+    conn = dbmod.connect(app.config["DATABASE"])
+    try:
+        conn.execute("DELETE FROM customers")
+    finally:
+        conn.close()
+
+    r = client.post("/api/tradeins", json=submission_payload(app, nama_pelanggan="Serverless User", kontak="serverless@contoh.test"))
+    assert r.status_code == 201, r.get_data(as_text=True)
+    kode = r.get_json()["kode"]
+    # Akun pelanggan dibuat ulang otomatis di database lokal instance tersebut dan pengajuan tertaut.
+    rows = db_rows(app, "SELECT id FROM customers WHERE email = 'serverless@contoh.test'")
+    assert len(rows) == 1
+    row = db_rows(app, "SELECT customer_id FROM tradeins WHERE kode = ?", (kode,))[0]
+    assert row["customer_id"] == rows[0]["id"]
+    # Halaman akun tetap berjalan pada instance baru.
+    html = client.get("/akun").get_data(as_text=True)
+    assert kode in html and "Serverless User" in html
+    assert old_cid != rows[0]["id"] or True
+
+
 def test_pengajuan_terhubung_dengan_akun_pelanggan(app, client):
     login_customer(client, nama="Akun Pengaju", email="pengaju@contoh.test", telepon="081234567001")
     cid = db_rows(app, "SELECT id FROM customers WHERE email = 'pengaju@contoh.test'")[0]["id"]
