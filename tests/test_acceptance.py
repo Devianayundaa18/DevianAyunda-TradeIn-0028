@@ -401,6 +401,41 @@ def test_data_dir_override_dan_cookie_secure_untuk_serverless(tmp_path, monkeypa
     assert "Secure" in cookie and "HttpOnly" in cookie
 
 
+def test_secret_key_stabil_antar_instance_serverless_csrf_admin(tmp_path, monkeypatch):
+    """Dua instance Vercel berbeda harus berbagi kunci sesi agar CSRF admin tidak 400."""
+    from app import create_app as _create, VERCEL_FALLBACK_SECRET
+
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.delenv("SECRET_KEY", raising=False)
+    apps = []
+    for i in (1, 2):
+        monkeypatch.setenv("DATA_DIR", str(tmp_path / f"inst{i}"))
+        apps.append(
+            _create(
+                {
+                    "TESTING": True,
+                    "MODEL_PATH": str(ROOT / "ml" / "model.json"),
+                    "SEED_DEMO": False,
+                    "SEED_CATALOG": True,
+                }
+            )
+        )
+    assert apps[0].config["SECRET_KEY"] == apps[1].config["SECRET_KEY"] == VERCEL_FALLBACK_SECRET
+
+    # Ambil token CSRF + cookie dari instance 1, lalu POST login admin ke instance 2.
+    c1 = apps[0].test_client()
+    html = c1.get("/admin/login").get_data(as_text=True)
+    token = csrf_from(html)
+    cookie = c1.get_cookie("session")
+    assert cookie is not None
+    c2 = apps[1].test_client()
+    c2.set_cookie("session", cookie.value)
+    r = c2.post("/admin/login", data={"csrf_token": token, "email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
+    assert r.status_code == 302, "login admin lintas instance serverless harus berhasil (bukan 400 CSRF)"
+    assert "/admin" in r.headers["Location"]
+    assert c2.get("/admin/pengajuan").status_code == 200
+
+
 def test_model_json_tidak_terbaca_estimator_gangguan_bagian_lain_tetap_jalan(app, client, tmp_path):
     sub = create_submission(client, app)
     store = app.extensions["model_store"]

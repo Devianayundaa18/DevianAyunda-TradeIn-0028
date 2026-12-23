@@ -39,10 +39,20 @@ def _instance_dir() -> Path:
 INSTANCE_DIR = _instance_dir()
 
 
+# Kunci sesi fallback khusus serverless (Vercel). Setiap instance fungsi punya /tmp
+# sendiri dan secret.key acak akan berbeda antar instance/cold start, sehingga cookie
+# sesi & token CSRF admin gagal diverifikasi (muncul halaman 400 "Permintaan tidak
+# valid"). Kunci stabil ini dipakai hanya bila env SECRET_KEY tidak diset di Vercel;
+# untuk produksi, set SECRET_KEY di pengaturan Environment Variables Vercel.
+VERCEL_FALLBACK_SECRET = "apple-tradein-demo-2026-vercel-session-fallback-change-me"
+
+
 def _secret_key(instance_dir: Path | None = None) -> str:
     env = os.environ.get("SECRET_KEY")
     if env:
         return env
+    if os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"):
+        return VERCEL_FALLBACK_SECRET
     key_file = (instance_dir or INSTANCE_DIR) / "secret.key"
     if key_file.exists():
         return key_file.read_text(encoding="utf-8").strip()

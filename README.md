@@ -298,6 +298,13 @@ Langkah deploy: push ke GitHub → Vercel **Add New Project → Import Git Repos
 Deploy (tanpa Build Command/Output Directory, framework preset Flask/Python terdeteksi dari
 `vercel.json`). Disarankan menambahkan env `SECRET_KEY` di pengaturan proyek Vercel.
 
+> **Penting untuk admin di Vercel:** setiap instance serverless memiliki `/tmp` sendiri, sehingga
+> `secret.key` acak per instance membuat cookie sesi & token CSRF admin tidak cocok (halaman
+> **400 "Permintaan tidak valid"** saat login admin). Karena itu, bila `SECRET_KEY` tidak diset di
+> Vercel, aplikasi memakai kunci fallback stabil (`VERCEL_FALLBACK_SECRET`) agar semua instance
+> berbagi kunci sesi yang sama. Untuk produksi nyata, set Environment Variable `SECRET_KEY`
+> (string acak panjang) di Vercel → Settings → Environment Variables lalu redeploy.
+
 Simulasi lokal lingkungan Vercel:
 ```powershell
 $env:VERCEL="1"; $env:DATA_DIR="$env:TEMP\tradein-vercel"
