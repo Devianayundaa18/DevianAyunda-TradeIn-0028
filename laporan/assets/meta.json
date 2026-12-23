@@ -1,0 +1,30 @@
+{
+ "estimasi": "Rp 7.715.063",
+ "rentang": "Rentang Rp 7.512.804 – Rp 7.917.322 (± Rp 202.259)",
+ "badge": "iPhone 15 · 128 GB",
+ "faktor_labels": [
+  "Harga pasar bekas",
+  "Usia perangkat",
+  "Kapasitas penyimpanan",
+  "Kondisi layar",
+  "Kondisi bodi",
+  "Kondisi lensa kamera",
+  "Battery health",
+  "Kelengkapan (kotak & charger)"
+ ],
+ "faktor_values": [
+  "Rp 8.886.696",
+  "−Rp 136.387",
+  "+Rp 329",
+  "Rp 0",
+  "−Rp 393.717",
+  "−Rp 488.889",
+  "−Rp 152.969",
+  "Rp 0"
+ ],
+ "kode": "TI-2026-7X6H",
+ "kontak": "dina.kartika@contoh.test",
+ "nama": "Dina Kartika",
+ "admin_bisa_buka_pengajuan_baru": true,
+ "errors": []
+}

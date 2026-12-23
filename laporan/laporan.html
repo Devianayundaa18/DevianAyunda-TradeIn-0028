@@ -1,0 +1,914 @@
+﻿<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Laporan Apple Trade-In Estimator</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    color: #1d1d1f; font-size: 8.9pt; line-height: 1.4; background: #fff;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .page {
+    width: 210mm; height: 297mm; padding: 12mm 15mm 12mm; position: relative;
+    overflow: hidden; page-break-after: always; background: #fff;
+  }
+  .page:last-child { page-break-after: auto; }
+  .ph {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 6.9pt; color: #6e6e73; letter-spacing: .07em; text-transform: uppercase;
+    padding-bottom: 1.8mm; border-bottom: .25mm solid #e5e5ea; margin-bottom: 3.4mm;
+  }
+  .ph b { color: #1d1d1f; font-weight: 700; }
+  .pf {
+    position: absolute; left: 15mm; right: 15mm; bottom: 6mm;
+    display: flex; justify-content: space-between; font-size: 6.8pt; color: #86868b;
+    border-top: .2mm solid #e5e5ea; padding-top: 1.6mm;
+  }
+  .pf b { color: #1d1d1f; }
+  h1, h2, h3, h4, p { margin: 0; }
+  .cover-kicker { font-size: 7.6pt; font-weight: 700; letter-spacing: .14em; color: #0071e3; text-transform: uppercase; margin-bottom: 1.6mm; }
+  h1.cover-title { font-size: 31pt; font-weight: 800; letter-spacing: -.035em; line-height: 1.02; }
+  .cover-sub { font-size: 11.5pt; color: #6e6e73; margin-top: 2mm; line-height: 1.35; max-width: 160mm; }
+  .cover-meta {
+    display: flex; flex-wrap: wrap; gap: 1.4mm 2mm; margin-top: 3.6mm; padding: 2.6mm 3mm;
+    background: #f5f5f7; border-radius: 2.6mm; font-size: 7.7pt; color: #3a3a3c;
+  }
+  .cover-meta span { padding: .7mm 2mm; background: #fff; border-radius: 999px; border: .2mm solid #e5e5ea; }
+  .cover-meta b { color: #1d1d1f; }
+  .disclaimer { font-size: 7pt; color: #86868b; margin-top: 1.6mm; line-height: 1.4; }
+  .sec-head { display: flex; align-items: center; gap: 2.2mm; margin: 4.4mm 0 2.2mm; }
+  .sec-num {
+    width: 6.6mm; height: 6.6mm; border-radius: 1.8mm; background: #1d1d1f; color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 9pt; font-weight: 700;
+  }
+  .sec-head h2 { font-size: 13.2pt; font-weight: 800; letter-spacing: -.02em; }
+  .h3 { font-size: 9.5pt; font-weight: 700; margin: 2.4mm 0 1.1mm; color: #1d1d1f; letter-spacing: -.005em; }
+  .h3 span { color: #0071e3; margin-right: 1mm; font-weight: 700; }
+  p { margin-bottom: 1.6mm; }
+  ul, ol { margin: 0 0 1.6mm; padding-left: 4.6mm; }
+  li { margin-bottom: .75mm; }
+  .lead { font-size: 9.5pt; color: #3a3a3c; }
+  .quote {
+    background: #e8f2fd; border-left: 1.1mm solid #0071e3; border-radius: 0 2.4mm 2.4mm 0;
+    padding: 2.6mm 3.2mm; margin: 2mm 0; font-size: 9.2pt; color: #0055a5; font-weight: 600;
+  }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.6mm; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4mm; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.2mm; }
+  .card { background: #f5f5f7; border: .22mm solid #e5e5ea; border-radius: 2.8mm; padding: 2.7mm 3.1mm; }
+  .card.dark { background: #1d1d1f; color: #f5f5f7; border-color: #1d1d1f; }
+  .card.dark .muted, .card.dark p { color: #c7c7cc; }
+  .card.blue { background: #e8f2fd; border-color: #bfdcfb; }
+  .card.amber { background: #fff4e0; border-color: #f2d9a8; }
+  .card.green { background: #e7f6ec; border-color: #bfe5cb; }
+  .card h4 { font-size: 7.3pt; letter-spacing: .07em; text-transform: uppercase; color: #0071e3; margin-bottom: 1.2mm; font-weight: 700; }
+  .card.dark h4 { color: #6cb8ff; }
+  .card .big { font-size: 16pt; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .card .sub { font-size: 7.6pt; color: #6e6e73; line-height: 1.35; margin-top: .8mm; }
+  .muted { color: #6e6e73; }
+  .small { font-size: 7.8pt; }
+  .tiny { font-size: 7.1pt; line-height: 1.38; color: #6e6e73; }
+  table { width: 100%; border-collapse: collapse; font-size: 7.7pt; line-height: 1.33; margin: 1mm 0 2mm; }
+  th { background: #1d1d1f; color: #fff; text-align: left; padding: 1.25mm 1.8mm; font-weight: 600; font-size: 7.3pt; letter-spacing: .01em; }
+  td { padding: 1.15mm 1.8mm; border-bottom: .2mm solid #e5e5ea; vertical-align: top; }
+  tr:nth-child(even) td { background: #fafafa; }
+  td.c, th.c { text-align: center; }
+  td.r, th.r { text-align: right; }
+  .tag { display: inline-block; padding: .35mm 1.7mm; border-radius: 999px; font-size: 6.9pt; font-weight: 600; background: #ececf0; color: #3a3a3c; white-space: nowrap; }
+  .tag.blue { background: #e8f2fd; color: #0055a5; }
+  .tag.green { background: #e7f6ec; color: #176b33; }
+  .tag.amber { background: #fff4e0; color: #8a5300; }
+  .tag.red { background: #fdecea; color: #a3211a; }
+  .tag.dark { background: #1d1d1f; color: #fff; }
+  .flow { display: flex; align-items: stretch; gap: 1.4mm; margin: 1.4mm 0 2mm; }
+  .flow .step { flex: 1; background: #f5f5f7; border: .22mm solid #e0e0e5; border-radius: 2.2mm; padding: 1.8mm 2mm; font-size: 7.2pt; line-height: 1.32; }
+  .flow .step b { display: block; font-size: 7.6pt; margin-bottom: .4mm; }
+  .flow .arrow { align-self: center; color: #86868b; font-weight: 700; font-size: 9pt; }
+  .divider { height: .22mm; background: #e5e5ea; margin: 2.6mm 0; }
+  .callout { border: .25mm solid #bfdcfb; background: #f5faff; border-radius: 2.4mm; padding: 2.3mm 2.8mm; font-size: 8pt; }
+  .callout.amber { border-color: #f2d9a8; background: #fffaf0; }
+  .prompt { background: #161617; color: #e8e8ed; border-radius: 2.6mm; padding: 2.8mm 3.2mm; font-family: Consolas, "Cascadia Mono", monospace; font-size: 7.3pt; line-height: 1.45; }
+  .prompt .k { color: #6cb8ff; }
+  .prompt .g { color: #7ee787; }
+  /* Architecture / ERD */
+  .arch { display: flex; flex-direction: column; gap: 1.8mm; }
+  .arch-row { display: flex; gap: 2mm; align-items: stretch; }
+  .arch-box { flex: 1; border: .25mm solid #d2d2d7; background: #fff; border-radius: 2.3mm; padding: 1.9mm 2.3mm; font-size: 7.3pt; line-height: 1.35; }
+  .arch-box b { display: block; font-size: 7.8pt; margin-bottom: .5mm; }
+  .arch-box.dark { background: #1d1d1f; border-color: #1d1d1f; color: #f5f5f7; }
+  .arch-box.blue { background: #e8f2fd; border-color: #bfdcfb; }
+  .arch-box.green { background: #e7f6ec; border-color: #bfe5cb; }
+  .arch-arrow { text-align: center; color: #86868b; font-size: 7pt; line-height: 1; margin: -.6mm 0; }
+  .er-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.2mm; }
+  .entity { border: .25mm solid #d2d2d7; border-radius: 2.2mm; overflow: hidden; background: #fff; }
+  .entity header { background: #1d1d1f; color: #fff; padding: 1.2mm 2mm; font-size: 7.6pt; font-weight: 700; font-family: Consolas, monospace; }
+  .entity ul { list-style: none; padding: 1.2mm 2mm; margin: 0; font-size: 7pt; line-height: 1.45; font-family: Consolas, "Cascadia Mono", monospace; color: #3a3a3c; }
+  .entity li b { color: #0055a5; font-weight: 600; }
+  .entity li i { color: #86868b; font-style: normal; font-family: "Segoe UI", sans-serif; font-size: 6.6pt; }
+  .rel-note { font-size: 7.1pt; color: #6e6e73; margin-top: 1mm; }
+  /* ====== Halaman laporan ringkas (Bagian 1) ====== */
+  .page.tight { font-size: 8.35pt; line-height: 1.33; }
+  .tight .sec-head { margin: 2.8mm 0 1.5mm; }
+  .tight .sec-head h2 { font-size: 12.4pt; }
+  .tight .h3 { margin: 1.7mm 0 .8mm; font-size: 8.9pt; }
+  .tight p { margin-bottom: 1.1mm; }
+  .tight ul, .tight ol { margin-bottom: 1.1mm; padding-left: 4.2mm; }
+  .tight li { margin-bottom: .45mm; }
+  .tight table { font-size: 7.05pt; margin: .6mm 0 1.3mm; line-height: 1.3; }
+  .tight td { padding: .82mm 1.45mm; }
+  .tight th { padding: .95mm 1.45mm; font-size: 6.8pt; }
+  .tight .card { padding: 2mm 2.4mm; border-radius: 2.3mm; }
+  .tight .flow { margin: .7mm 0 1.1mm; gap: 1mm; }
+  .tight .flow .step { padding: 1.2mm 1.5mm; font-size: 6.65pt; line-height: 1.27; border-radius: 1.8mm; }
+  .tight .flow .step b { font-size: 7.05pt; margin-bottom: .2mm; }
+  .tight .cover-title { font-size: 28pt; }
+  .tight .cover-sub { font-size: 10.3pt; margin-top: 1.4mm; }
+  .tight .cover-meta { margin-top: 2.4mm; padding: 2mm 2.4mm; font-size: 7.15pt; }
+  .tight .disclaimer { font-size: 6.6pt; margin-top: 1.2mm; }
+  .tight .quote { margin: 1.2mm 0; padding: 1.8mm 2.6mm; font-size: 8.5pt; }
+  .tight .tiny { font-size: 6.75pt; line-height: 1.31; }
+  .tight .small { font-size: 7.35pt; line-height: 1.33; }
+  .tight .lead { font-size: 8.8pt; }
+  .tight .arch { gap: 1.1mm; }
+  .tight .arch-box { padding: 1.25mm 1.7mm; font-size: 6.75pt; line-height: 1.3; border-radius: 1.9mm; }
+  .tight .arch-box b { font-size: 7.15pt; margin-bottom: .25mm; }
+  .tight .arch-arrow { font-size: 6.4pt; }
+  .tight .er-row { gap: 1.8mm; }
+  .tight .entity ul { font-size: 6.35pt; line-height: 1.33; padding: .9mm 1.5mm; }
+  .tight .entity header { padding: .9mm 1.5mm; font-size: 6.9pt; }
+  .tight .rel-note { font-size: 6.7pt; margin-top: .6mm; }
+  .tight .grid2 { gap: 1.8mm; }
+  .tight .grid3 { gap: 1.6mm; }
+  .tight .callout { padding: 1.6mm 2.2mm; font-size: 7.4pt; }
+  .tight .prompt { font-size: 6.9pt; padding: 2.2mm 2.6mm; line-height: 1.38; }
+  .tight .card .big { font-size: 13pt; }
+  .tight .card h4 { font-size: 6.8pt; margin-bottom: .7mm; }
+  .tight .card .sub { font-size: 7pt; }
+  .tight td .tag { font-size: 6.4pt; padding: .2mm 1.3mm; }
+  .appendix.tight .log-table td, .appendix.tight .log-table th,
+  .appendix.tight .test-table td, .appendix.tight .test-table th { font-size: 6.65pt; padding: .62mm 1.25mm; line-height: 1.28; }
+  .appendix.tight .small { font-size: 7.2pt; }
+  .appendix.tight .card { padding: 1.8mm 2.2mm; }
+  .appendix.tight .sec-head { margin: 1.6mm 0 1.4mm; }
+
+  /* Proyeksi halaman 3 (perancangan) */
+  .page.p3 { font-size: 7.85pt; line-height: 1.25; }
+  .p3 .sec-head { margin: 1.8mm 0 .9mm; }
+  .p3 .sec-head h2 { font-size: 11.8pt; }
+  .p3 .h3 { margin: 1.25mm 0 .55mm; font-size: 8.35pt; }
+  .p3 table { font-size: 6.55pt; margin: .35mm 0 .7mm; line-height: 1.24; }
+  .p3 td { padding: .5mm 1.15mm; }
+  .p3 .arch-box { padding: .95mm 1.35mm; font-size: 6.35pt; line-height: 1.24; }
+  .p3 .arch-box b { font-size: 6.75pt; margin-bottom: .15mm; }
+  .p3 .arch { gap: .8mm; }
+  .p3 .arch-arrow { font-size: 6pt; }
+  .p3 .entity ul { font-size: 5.95pt; line-height: 1.25; padding: .65mm 1.15mm; }
+  .p3 .entity header { padding: .65mm 1.15mm; font-size: 6.45pt; }
+  .p3 .card { padding: 1.5mm 1.9mm; }
+  .p3 .tiny { font-size: 6.3pt; line-height: 1.23; }
+  .p3 .small { font-size: 6.8pt; line-height: 1.25; }
+  .p3 .flow { margin: .4mm 0 .6mm; }
+  .p3 .flow .step { font-size: 6.15pt; padding: .9mm 1.15mm; line-height: 1.22; }
+  .p3 .flow .step b { font-size: 6.55pt; }
+  .p3 .rel-note { font-size: 6.2pt; margin-top: .4mm; line-height: 1.25; }
+  .p3 .grid2 { gap: 1.5mm; }
+  .p3 .grid3 { gap: 1.3mm; }
+
+  /* ====== App pages ====== */
+  .app-banner { display: flex; align-items: center; gap: 2.6mm; margin-bottom: 2mm; }
+  .page-badge { width: 9mm; height: 9mm; border-radius: 50%; background: #0071e3; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 11pt; font-weight: 800; flex-shrink: 0; }
+  .app-banner h2 { font-size: 14pt; font-weight: 800; letter-spacing: -.025em; line-height: 1.1; }
+  .app-banner .sub { font-size: 7.8pt; color: #6e6e73; margin-top: .5mm; }
+  .roles { margin-left: auto; display: flex; gap: 1.2mm; flex-wrap: wrap; justify-content: flex-end; }
+  .shot-frame { border: .25mm solid #d2d2d7; border-radius: 2.6mm; overflow: hidden; background: #f5f5f7; margin-bottom: 1.2mm; }
+  .shot-frame img { display: block; width: 100%; object-fit: cover; object-position: top center; }
+  .shot-frame.contain img { object-fit: contain; background: #f5f5f7; }
+  .cap { font-size: 7.1pt; color: #6e6e73; margin-bottom: 2.2mm; }
+  .cap b { color: #3a3a3c; }
+  .note-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.2mm; }
+  .note { background: #f5f5f7; border-radius: 2.4mm; padding: 2.2mm 2.6mm; border: .2mm solid #ececf0; }
+  .note h4 { font-size: 6.9pt; letter-spacing: .07em; text-transform: uppercase; color: #0071e3; font-weight: 700; margin-bottom: .8mm; }
+  .note p { font-size: 8pt; line-height: 1.38; margin: 0; color: #2c2c2e; }
+  .note.wide { grid-column: 1 / -1; }
+  .io-table td, .io-table th { font-size: 7.4pt; padding: .9mm 1.6mm; }
+  .code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 7.4pt; background: #f0f0f3; border-radius: 1mm; padding: .1mm 1mm; }
+  .two-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4mm; }
+  .two-shots .shot-frame img { height: 58mm; }
+  .appendix h2 { font-size: 15pt; font-weight: 800; letter-spacing: -.025em; }
+  .appendix .sec-head { margin-top: 0; }
+  .log-table td, .log-table th { font-size: 7.1pt; padding: .8mm 1.4mm; }
+  .test-table td, .test-table th { font-size: 7.1pt; padding: .75mm 1.4mm; }
+  .biblio { font-size: 7.8pt; line-height: 1.5; }
+  .biblio li { margin-bottom: 1.1mm; }
+  .kbd { font-family: Consolas, monospace; font-size: 7.2pt; background: #f0f0f3; border-radius: .8mm; padding: .05mm .9mm; }
+</style>
+</head>
+<body>
+
+<!-- ================= HALAMAN 1 : PENDAHULUAN ================= -->
+<div class="page tight">
+  <div class="ph"><span><b>Apple Trade-In Estimator</b> · Laporan Proyek</span><span>Bagian 1 — Laporan · Hal. 1 / 15</span></div>
+  <div class="cover-kicker">Laporan Proyek · UAS AI dalam Bisnis</div>
+  <h1 class="cover-title">Apple Trade-In Estimator</h1>
+  <p class="cover-sub">Laporan perancangan dan implementasi website estimasi nilai tukar perangkat dengan model prediksi harga untuk pelanggan dan admin toko.</p>
+  <div class="cover-meta">
+    <span>Penyusun: <b>Made Devian Ayunda Prabandari</b> · NIM 246120940028</span>
+    <span>Demo: <b>Apple Trade-In Demo Store</b> (toko fiktif)</span>
+    <span>Tanggal: <b>23 Desember 2026</b></span>
+  </div>
+  <p class="disclaimer">Konsep proyek akademik. Bukan produk, dokumen, atau komunikasi resmi Apple Inc. Harga dan model mengikuti harga pasar Apple Store (diakses 23 Desember 2026) untuk keperluan simulasi; data pelanggan dan pengajuan bersifat dummy.</p>
+
+  <div class="sec-head"><span class="sec-num">1</span><h2>Pendahuluan</h2></div>
+
+  <div class="h3"><span>1.1</span>Profil Perusahaan dan Proyek</div>
+  <p>Apple Inc. adalah perusahaan teknologi multinasional yang menjual iPhone, iPad, Mac, Apple Watch, dan layanan melalui toko ritel serta kanal daring di banyak negara. Salah satu layanan ritelnya, <b>Apple Trade In</b>, memungkinkan pelanggan menjawab beberapa pertanyaan tentang kondisi perangkat untuk memperoleh estimasi nilai tukar; nilai akhir kemudian ditentukan setelah perangkat diperiksa dan dapat direvisi bila kondisinya berbeda. Proyek ini memodelkan prinsip tersebut pada satu toko fiktif bernama <b>Apple Trade-In Demo Store</b> dengan seluruh data transaksi dummy. Sistem dibangun sebagai website responsif berbasis Flask (Python), SQLite, dan model regresi linear scikit-learn yang dilatih dari dataset dummy 500 baris.</p>
+
+  <div class="h3"><span>1.2</span>Masalah Bisnis yang Diselesaikan</div>
+  <ul>
+    <li><b>Ketidakpastian nilai.</b> Pelanggan tidak mengetahui perkiraan nilai perangkat lamanya sebelum datang atau mengirim perangkat, sehingga keputusan tukar tambah tertunda.</li>
+    <li><b>Penilaian tidak konsisten.</b> Perhitungan manual antar petugas berpotensi berbeda untuk perangkat dengan kondisi yang sama.</li>
+    <li><b>Selisih estimasi dan harga akhir.</b> Perbedaan besar antara perkiraan awal dan nilai setelah pemeriksaan dapat mengecewakan pelanggan atau membatalkan pembelian.</li>
+    <li><b>Beban kerja berulang.</b> Staf menghabiskan waktu menghitung ulang kasus serupa dan mencatat status secara manual.</li>
+    <li><b>Data tidak terukur.</b> Tanpa pencatatan terstruktur, toko sulit mengevaluasi akurasi estimasi dan kinerja layanan trade-in.</li>
+  </ul>
+
+  <div class="h3"><span>1.3</span>Tujuan Aplikasi</div>
+  <table>
+    <thead><tr><th style="width:5%">#</th><th style="width:24%">Tujuan</th><th style="width:30%">Target (usulan PRD)</th><th>Cara verifikasi</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>Estimasi cepat</b></td><td>Median ≤ 2 menit dari pilih perangkat sampai estimasi tampil</td><td>Pengamatan tugas saat uji; API mencatat waktu respons</td></tr>
+      <tr><td>2</td><td><b>Estimasi mendekati harga akhir</b></td><td>MAPE ≤ 10% pada data uji</td><td>Evaluasi model &amp; halaman <span class="code">/admin/evaluasi</span></td></tr>
+      <tr><td>3</td><td><b>Pengajuan mudah diselesaikan</b></td><td>≥ 85% peserta uji selesai tanpa bantuan</td><td>Usability test (rencana pengujian)</td></tr>
+      <tr><td>4</td><td><b>Proses admin lebih singkat</b></td><td>Median ≤ 10 menit per pengajuan</td><td>Pengamatan tugas admin &amp; riwayat status</td></tr>
+    </tbody>
+  </table>
+
+  <div class="quote">“Apple Trade-In Estimator membantu pelanggan mengetahui perkiraan nilai tukar perangkat lamanya dalam hitungan menit, dan membantu admin toko memprosesnya secara konsisten.”</div>
+
+  <div class="h3"><span>1.4</span>Ruang Lingkup Rilis Inti</div>
+  <div class="grid2">
+    <div class="card green">
+      <h4>Termasuk (in scope)</h4>
+      <ul class="tiny" style="color:#1d1d1f;margin-bottom:0">
+        <li>Login pelanggan (nama, email, nomor telepon) &amp; riwayat pengajuan</li>
+        <li>Pilih perangkat, isi kondisi (layar, bodi, lensa kamera iPhone, battery health, kelengkapan 4 opsi)</li>
+        <li>Estimasi model AI: nilai, rentang ± MAE, kontribusi faktor</li>
+        <li>Pengajuan trade-in, kode unik acak, jadwal kunjungan</li>
+        <li>Pelacakan status dengan kode + kontak</li>
+        <li>Admin: login, daftar/detail, harga akhir + alasan, transisi status, kelola perangkat, dashboard, evaluasi model</li>
+      </ul>
+    </div>
+    <div class="card amber">
+      <h4>Di luar rilis inti (out of scope)</h4>
+      <ul class="tiny" style="color:#1d1d1f;margin-bottom:0">
+        <li>Akun pelanggan dengan password/OTP pihak ketiga (login berbasis identitas nama–email–telepon)</li>
+        <li>Unggah foto perangkat, pembayaran/pencairan kredit</li>
+        <li>Notifikasi email/WhatsApp, integrasi sistem Apple/stok</li>
+        <li>Pembacaan nomor seri otomatis, model non-linear/data transaksi nyata</li>
+        <li>Sertifikasi aksesibilitas formal &amp; SLA produksi</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pf"><span>Apple Trade-In Estimator · Laporan Proyek UAS AI dalam Bisnis</span><span><b>1</b> / 15</span></div>
+</div>
+
+<!-- ================= HALAMAN 2 : ANALISIS & KEBUTUHAN ================= -->
+<div class="page tight">
+  <div class="ph"><span><b>Bagian 1 — Laporan</b> · Analisis dan Kebutuhan</span><span>Hal. 2 / 15</span></div>
+  <div class="sec-head"><span class="sec-num">2</span><h2>Analisis dan Kebutuhan</h2></div>
+
+  <div class="h3"><span>2.1</span>Proses As-Is (Sebelum Ada Sistem)</div>
+  <div class="flow">
+    <div class="step"><b>1. Pelanggan datang</b>Membawa perangkat tanpa gambaran nilai.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>2. Pemeriksaan manual</b>Petugas mengecek fisik &amp; baterai satu per satu.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>3. Hitung tawar</b>Harga dihitung manual; acuan tiap petugas bisa berbeda.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>4. Negosiasi &amp; catat</b>Kesepakatan dicatat terpisah; status sulit dilacak.</div>
+  </div>
+  <p class="small">Dampak: waktu tunggu panjang, harga tidak konsisten, pelanggan sulit memantau pengajuan, dan tidak ada data terukur untuk evaluasi akurasi.</p>
+
+  <div class="h3"><span>2.2</span>Proses To-Be (Alur Sistem yang Dibangun)</div>
+  <div class="flow">
+    <div class="step"><b>1. Login pelanggan</b>Nama, email, nomor telepon; akun &amp; sesi tersimpan.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>2. Estimasi 3 langkah</b>Pilih perangkat → isi kondisi → estimasi AI + rentang + faktor.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>3. Ajukan &amp; kode</b>Isi jadwal → dapat kode acak unik <span class="code">TI-YYYY-XXXX</span>.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>4. Lacak &amp; riwayat</b>Kode + kontak; halaman <i>Pengajuan Saya</i> menampilkan semua riwayat.</div>
+  </div>
+  <div class="flow">
+    <div class="step"><b>5. Admin periksa</b>Diajukan → Diperiksa; isi harga akhir; alasan wajib bila selisih &gt; 10%.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>6. Keputusan admin</b>Setujui → Selesai (serah terima) atau Tolak; semua perubahan dicatat.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>7. Pantau &amp; evaluasi</b>Dashboard status/kategori, MAE &amp; MAPE, evaluasi model.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>8. Kelola perangkat</b>Tambah/ubah/nonaktifkan varian &amp; harga pasar bekas.</div>
+  </div>
+
+  <div class="h3"><span>2.3</span>Peran Pengguna dan Hak Akses</div>
+  <table>
+    <thead><tr><th style="width:42%">Aksi</th><th class="c">Pelanggan</th><th class="c">Admin</th></tr></thead>
+    <tbody>
+      <tr><td>Melihat estimasi harga</td><td class="c">Ya (setelah login)</td><td class="c">Ya</td></tr>
+      <tr><td>Mengajukan trade-in</td><td class="c">Ya</td><td class="c">Ya (atasan nama pelanggan, pengajuan)</td></tr>
+      <tr><td>Melacak status (kode + kontak)</td><td class="c">Miliknya</td><td class="c">Semua</td></tr>
+      <tr><td>Melihat riwayat pengajuan akun</td><td class="c">Miliknya (<span class="code">/akun</span>)</td><td class="c">Semua</td></tr>
+      <tr><td>Membatalkan pengajuan</td><td class="c">Miliknya, sebelum Diperiksa</td><td class="c">Ya (dari Diajukan)</td></tr>
+      <tr><td>Mengisi harga akhir &amp; mengubah status</td><td class="c">—</td><td class="c">Ya</td></tr>
+      <tr><td>Mengelola model perangkat &amp; dashboard/evaluasi</td><td class="c">—</td><td class="c">Ya</td></tr>
+    </tbody>
+  </table>
+
+  <div class="h3"><span>2.4</span>Daftar Kebutuhan Fungsional</div>
+  <table>
+    <thead><tr><th style="width:20%">Modul</th><th>Kebutuhan utama</th><th style="width:15%">Kode</th></tr></thead>
+    <tbody>
+      <tr><td><b>Estimator AI</b></td><td>Pilih model aktif, kapasitas/varian, usia, kondisi layar/bodi/kamera (iPhone), battery health 0–100, kelengkapan; estimasi + rentang ± MAE + faktor; estimasi tidak negatif &amp; ≤ harga pasar bekas</td><td>ES-01 – ES-07, BR-01 – BR-04</td></tr>
+      <tr><td><b>Pengajuan</b></td><td>Nama, kontak, jadwal kunjungan; estimasi disimpan saat pengajuan; kode unik acak; klik ganda tidak membuat data ganda; pembatalan sebelum Diperiksa</td><td>PG-01 – PG-05</td></tr>
+      <tr><td><b>Pelacakan</b></td><td>Kode + kontak harus cocok; menampilkan status, estimasi, harga akhir, alasan, riwayat; tidak membocorkan data pelanggan lain</td><td>LC-01 – LC-03, BR-11</td></tr>
+      <tr><td><b>Akun pelanggan</b></td><td>Login nama–email–telepon; data &amp; sesi bertahan 30 hari; halaman <i>Pengajuan Saya</i> menampilkan riwayat semua pengajuan milik akun; login ulang memuat riwayat yang sama</td><td>Override PRD (revisi)</td></tr>
+      <tr><td><b>Admin pengajuan</b></td><td>Login, filter status, cari kode/nama, detail, isi harga akhir (alasan wajib bila selisih &gt; 10%), transisi status tervalidasi, riwayat status</td><td>AK-01 – 02, AD-01 – 04, BR-06 – BR-09</td></tr>
+      <tr><td><b>Perangkat</b></td><td>CRUD varian: nama model, varian/kapasitas, kategori, harga pasar bekas, nonaktif/aktif; pengajuan lama tetap utuh</td><td>PM-01 – PM-02, BR-04</td></tr>
+      <tr><td><b>Dashboard &amp; evaluasi</b></td><td>Jumlah pengajuan per status &amp; kategori; MAE/MAPE dari pengajuan Selesai; metrik model, contoh prediksi benar/meleset, koefisien</td><td>DB-01 – DB-03, ES-07</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>Aturan bisnis kunci (BR)</h4>
+      <p class="tiny" style="color:#1d1d1f">Hanya model aktif yang tampil (BR-01); usia 0–120, kondisi 0–3, battery 0–100 (BR-02); estimasi 0 ≤ nilai ≤ harga pasar bekas (BR-03); estimasi tidak dihitung ulang saat harga berubah (BR-04); kode unik <span class="code">TI-YYYY-XXXX</span> (BR-05); alasan wajib bila selisih &gt; 10% (BR-06); transisi status sesuai diagram (BR-07); batal pelanggan hanya sebelum Diperiksa (BR-08); setiap transisi tercatat (BR-09); disclaimer pada hasil (BR-10); pelacakan wajib kode + kontak cocok (BR-11); semua waktu WITA UTC+8 (BR-12).</p>
+    </div>
+    <div class="card">
+      <h4>Nonfungsional &amp; keamanan (SEC/MB)</h4>
+      <p class="tiny" style="color:#1d1d1f">Estimasi ≤ 2 detik (API ± 12–20 ms); tidak ada pengajuan ganda (idempotency key + tombol terkunci); MAPE ≤ 10%; responsif 390–1440 px tanpa scroll horizontal; target sentuh ≥ 44 px, fokus keyboard terlihat, <i>prefers-reduced-motion</i>, status bertekstur teks; password admin di-hash scrypt; cookie HttpOnly + SameSite + Secure di HTTPS; CSRF token; rate limit 5 percobaan/5 menit; sesi admin 8 jam idle; validasi server &amp; error generik.</p>
+    </div>
+  </div>
+  <div class="pf"><span>Apple Trade-In Estimator · Laporan Proyek UAS AI dalam Bisnis</span><span><b>2</b> / 15</span></div>
+</div>
+
+<!-- ================= HALAMAN 3 : PERANCANGAN ================= -->
+<div class="page tight p3">
+  <div class="ph"><span><b>Bagian 1 — Laporan</b> · Perancangan</span><span>Hal. 3 / 15</span></div>
+  <div class="sec-head"><span class="sec-num">3</span><h2>Perancangan Sistem</h2></div>
+
+  <div class="h3"><span>3.1</span>Arsitektur Sistem</div>
+  <div class="arch">
+    <div class="arch-row">
+      <div class="arch-box blue"><b>Browser Pelanggan</b>Beranda · Login · Estimasi 3 langkah · Ajukan · Lacak · Pengajuan Saya</div>
+      <div class="arch-box blue"><b>Browser Admin</b>Login · Daftar/Detail pengajuan · Perangkat · Dashboard · Evaluasi Model</div>
+    </div>
+    <div class="arch-arrow">▼ HTTP/JSON (HTTPS di produksi) ▼</div>
+    <div class="arch-box dark"><b>Website &amp; API — Flask (satu proses, Python 3.12)</b>Routes publik &amp; API JSON (<span class="code">/api/models</span>, <span class="code">/api/estimate</span>, <span class="code">/api/tradeins</span>, <span class="code">/api/track</span>) · Routes admin dengan sesi, CSRF, rate limit · Estimator membaca koefisien <span class="code">ml/model.json</span> dan menghitung regresi linear di backend · Validasi server · Sinkronisasi penyimpanan bersama (<span class="code">shared_store.py</span>)</div>
+    <div class="arch-arrow">▼ baca / tulis data ▼</div>
+    <div class="arch-row">
+      <div class="arch-box green"><b>SQLite (5 tabel)</b>device_models · customers · tradeins · status_logs · admins. Lokal: <span class="code">instance/tradein.sqlite</span>; Vercel: <span class="code">/tmp</span> disinkronkan ke Redis/KV.</div>
+      <div class="arch-box"><b>Vercel KV / Upstash Redis</b>Salinan SQLite (base64) sebagai data bersama antar instance serverless → pengajuan pelanggan langsung terlihat di admin.</div>
+      <div class="arch-box"><b>Pipeline ML offline</b><span class="code">generate_dataset.py</span> (500 baris dummy) → <span class="code">train_model.py</span> (regresi linear 80/20) → <span class="code">model.json</span> + <span class="code">model_embedded.py</span>.</div>
+    </div>
+  </div>
+  <p class="tiny" style="margin-top:1mm">Deploy Vercel: entrypoint <span class="code">api/index.py</span> (WSGI <span class="code">app = create_app()</span>) + <span class="code">vercel.json</span> (<span class="code">@vercel/python</span>, includeFiles app/ml, semua route ke entrypoint). <span class="code">requirements.txt</span> hanya Flask; dependensi ML di <span class="code">requirements-ml.txt</span>.</p>
+
+  <div class="h3"><span>3.2</span>ERD Singkat (5 Tabel)</div>
+  <div class="er-row">
+    <div class="entity"><header>device_models</header><ul><li><b>id</b> PK · nama · kategori</li><li>varian <i>(128 GB, 16/1 TB)</i></li><li>kapasitas_gb · aktif</li><li>harga_dasar <i>(pasar bekas)</i></li><li>harga_baru</li></ul></div>
+    <div class="entity"><header>customers</header><ul><li><b>id</b> PK</li><li>nama · telepon</li><li>email <i>(UNIQUE)</i></li><li>dibuat_pada <i>(WITA)</i></li><li>terakhir_masuk</li></ul></div>
+    <div class="entity"><header>admins</header><ul><li><b>id</b> PK</li><li>nama</li><li>email <i>(UNIQUE)</i></li><li>password_hash <i>(scrypt)</i></li></ul></div>
+  </div>
+  <div class="er-row" style="margin-top:1.6mm">
+    <div class="entity"><header>tradeins</header><ul><li><b>id</b> PK · <b>kode</b> UNIQUE</li><li>device_model_id FK · customer_id FK</li><li>snapshot: nama_model, varian, kategori, harga_dasar, harga_baru</li><li>usia_bulan, kapasitas_gb, kondisi_layar, kondisi_bodi, kondisi_kamera, battery_health, kelengkapan</li><li>estimasi, harga_akhir, alasan_selisih, status, nama_pelanggan, kontak, jadwal, dibuat_pada, idempotency_key</li></ul></div>
+    <div class="entity"><header>status_logs</header><ul><li><b>id</b> PK</li><li>tradein_id FK</li><li>dari → ke</li><li>oleh <i>(pelanggan / Admin: nama)</i></li><li>waktu <i>(ISO +08:00)</i> · catatan</li></ul></div>
+    <div class="entity" style="background:#f5f5f7"><header style="background:#0071e3">Relasi</header><ul style="font-family:'Segoe UI',sans-serif;font-size:6.6pt"><li><b>device_models 1 : n tradeins</b> — snapshot menjaga pengajuan lama saat harga berubah.</li><li><b>customers 1 : n tradeins</b> — riwayat pengajuan per akun.</li><li><b>tradeins 1 : n status_logs</b> — audit setiap perubahan status.</li></ul></div>
+  </div>
+  <p class="rel-note">Empat tabel inti PRD + tabel <b>customers</b> untuk login &amp; riwayat pelanggan; kolom snapshot &amp; <span class="code">idempotency_key</span> ditambahkan untuk integritas data.</p>
+
+  <div class="h3"><span>3.3</span>Siklus Status Pengajuan</div>
+  <div class="flow" style="margin-bottom:.6mm">
+    <div class="step" style="background:#e8f2fd;border-color:#bfdcfb"><b>Diajukan</b>Batal (pelanggan/admin) atau Periksa (admin)</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:#fff4e0;border-color:#f2d9a8"><b>Diperiksa</b>Isi harga akhir + alasan; Setujui / Tolak</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:#e7f6ec;border-color:#bfe5cb"><b>Disetujui</b>Harga akhir diterima pelanggan</div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:#1d1d1f;color:#fff;border-color:#1d1d1f"><b>Selesai</b>Serah terima; masuk MAE/MAPE</div>
+  </div>
+  <p class="tiny">Status terminal: <span class="tag red">Ditolak</span> (harga ditolak / tidak layak, alasan wajib) dan <span class="tag">Dibatalkan</span> (sebelum diperiksa). Transisi lain ditolak server (BR-07).</p>
+
+  <div class="h3"><span>3.4</span>Desain Fitur AI — Opsi A: Regresi Linear Prediksi Harga Tukar</div>
+  <div class="grid2">
+    <div class="card">
+      <h4>Fitur input (X) — 8 fitur + intercept</h4>
+      <table style="margin:0">
+        <tbody>
+          <tr><td><span class="code">harga_dasar</span></td><td>Harga pasar bekas varian (Rp)</td></tr>
+          <tr><td><span class="code">usia_ternormalisasi</span></td><td>harga_dasar × usia / 120</td></tr>
+          <tr><td><span class="code">kapasitas_ternormalisasi</span></td><td>harga_dasar × kapasitas relatif kategori</td></tr>
+          <tr><td><span class="code">kondisi_layar_ternormalisasi</span></td><td>harga_dasar × layar / 3 (0 terbaik–3 terburuk)</td></tr>
+          <tr><td><span class="code">kondisi_bodi_ternormalisasi</span></td><td>harga_dasar × bodi / 3</td></tr>
+          <tr><td><span class="code">kondisi_kamera_ternormalisasi</span></td><td>harga_dasar × kamera / 3 (khusus iPhone)</td></tr>
+          <tr><td><span class="code">battery_health_ternormalisasi</span></td><td>harga_dasar × (1 − battery / 100)</td></tr>
+          <tr><td><span class="code">kelengkapan_tidak</span></td><td>harga_dasar × (1 − skor kelengkapan 1; 0,65; 0,5; 0)</td></tr>
+        </tbody>
+      </table>
+      <p class="tiny" style="margin:.6mm 0 0">Koefisien hasil latih (mis. layar −0,1817; kamera −0,1452; usia −0,0900; baterai −0,1262; harga dasar 0,8798; intercept +1.529,96) disimpan di <span class="code">ml/model.json</span> dan dipakai backend saat estimasi.</p>
+    </div>
+    <div>
+      <div class="card blue">
+        <h4>Rumus, batasan, dan output</h4>
+        <p class="small" style="margin-bottom:1mm"><b>Target pelatihan dummy:</b> <span class="code">nilai = harga_bekas × 85% × (1 − dep_usia − dep_layar − dep_bodi − dep_kamera − dep_baterai − dep_kelengkapan) + derau (σ 1,5%)</span></p>
+        <p class="small" style="margin-bottom:1mm"><b>Prediksi backend:</b> <span class="code">intercept + Σ(koefisien × fitur)</span>, lalu <i>clamp</i> ke <span class="code">[0, harga pasar bekas]</span> (BR-03).</p>
+        <p class="small" style="margin-bottom:0"><b>Output:</b> estimasi (Rp), rentang <span class="code">estimasi ± MAE</span>, kontribusi tiap faktor (nilai &amp; arah: menambah / mengurangi / tidak signifikan), dan disclaimer harga akhir ditentukan setelah pemeriksaan.</p>
+      </div>
+      <div class="grid3" style="margin-top:1.8mm">
+        <div class="card" style="text-align:center;padding:1.6mm 1.2mm"><h4 style="margin-bottom:.3mm;text-align:center">MAE uji</h4><div class="big" style="font-size:10.5pt">Rp 202.259</div></div>
+        <div class="card" style="text-align:center;padding:1.6mm 1.2mm"><h4 style="margin-bottom:.3mm;text-align:center">MAPE uji</h4><div class="big" style="font-size:10.5pt">2,48%</div></div>
+        <div class="card" style="text-align:center;padding:1.6mm 1.2mm"><h4 style="margin-bottom:.3mm;text-align:center">R² uji</h4><div class="big" style="font-size:10.5pt">0,9950</div></div>
+      </div>
+      <p class="tiny" style="margin-top:1mm;margin-bottom:0">Dataset dummy 500 baris (seed 42), pembagian 80/20 → 400 latih / 100 uji; RMSE uji Rp 307.413. Model linear dipilih agar sederhana dan mudah dijelaskan. Harga pasar bekas per varian sudah mencerminkan kapasitas sehingga fitur kapasitas tidak dihitung dua kali.</p>
+    </div>
+  </div>
+
+  <div class="h3"><span>3.5</span>Desain Antarmuka &amp; Pengalaman Pengguna</div>
+  <div class="grid2">
+    <div class="card"><h4>Bahasa visual (referensi apple.com)</h4><p class="tiny" style="color:#1d1d1f;margin:0">Minimalis, ruang lega, tipografi sistem besar dengan letter-spacing rapat, aksen biru <span class="code">#0071e3</span>, latar <span class="code">#f5f5f7</span>/putih, panel gelap untuk momen kontras, kartu bersudut besar, tombol pil, navigasi gelap dengan logo Apple di kanan atas yang membuka sidebar (Beranda, Cara Kerja, Lacak Status, Login/Pengajuan Saya, Admin). Tidak memakai aset berhak cipta Apple.</p></div>
+    <div class="card"><h4>Aksesibilitas &amp; responsif</h4><p class="tiny" style="color:#1d1d1f;margin:0">Kontras teks ≥ 4,5:1 (Lighthouse Beranda &amp; Estimasi: Accessibility 100, Best Practices 100, SEO 100); fokus keyboard terlihat; target sentuh ≥ 44 px; status selalu bertekstur teks; <span class="code">aria-live</span> untuk hasil/error; <span class="code">prefers-reduced-motion</span>; tanpa scroll horizontal di 390 px; pilihan kondisi berupa kartu berlabel (bukan teks bebas).</p></div>
+  </div>
+  <div class="pf"><span>Apple Trade-In Estimator · Laporan Proyek UAS AI dalam Bisnis</span><span><b>3</b> / 15</span></div>
+</div>
+
+<!-- ================= HALAMAN 4 : IMPLEMENTASI ================= -->
+<div class="page tight">
+  <div class="ph"><span><b>Bagian 1 — Laporan</b> · Implementasi dengan Coding Agent</span><span>Hal. 4 / 15</span></div>
+  <div class="sec-head"><span class="sec-num">4</span><h2>Implementasi dengan Coding Agent</h2></div>
+  <p class="lead">Seluruh siklus pengembangan dikerjakan bersama AI coding agent (OpenCode): screening PRD, perancangan, penulisan kode, pengujian otomatis, hingga deploy.</p>
+
+  <div class="h3"><span>4.1</span>Tools yang Dipakai</div>
+  <table>
+    <thead><tr><th style="width:24%">Tool / Komponen</th><th>Fungsi dalam proyek</th></tr></thead>
+    <tbody>
+      <tr><td><b>OpenCode coding agent</b></td><td>Membaca PRD, menulis &amp; mengubah kode, menjalankan perintah, menelusuri error, membuat tes, commit &amp; push Git.</td></tr>
+      <tr><td><b>Skill <span class="code">ui-ux-pro-max</span></b></td><td>Menghasilkan design system awal (Minimalism &amp; Swiss Style, dial variance 3 / motion 4 / density 4) yang kemudian di-override mengikuti referensi apple.com.</td></tr>
+      <tr><td><b>Python 3.12 · Flask · SQLite · Jinja2</b></td><td>Backend satu proses: routing, API JSON, sesi admin/pelanggan, CSRF, rate limit, basis data 5 tabel; frontend HTML/CSS/JS vanilla tanpa build step.</td></tr>
+      <tr><td><b>scikit-learn · NumPy</b></td><td>Pelatihan regresi linear (80/20), evaluasi MAE/MAPE/RMSE/R², ekspor koefisien ke <span class="code">ml/model.json</span>.</td></tr>
+      <tr><td><b>Playwright (Chromium)</b></td><td>Uji browser end-to-end: alur estimasi → ajukan → lacak, login admin, salin kode, sidebar, pengecekan layout &amp; tangkapan layar laporan.</td></tr>
+      <tr><td><b>Git · GitHub · Vercel · Upstash Redis</b></td><td>Version control, repo <span class="code">Devianayundaa18/DevianAyunda-TradeIn-0028</span>, deploy serverless Vercel + penyimpanan bersama Redis/KV untuk sinkronisasi data realtime.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="h3"><span>4.2</span>Alur Kerja Coding Agent</div>
+  <div class="flow">
+    <div class="step"><b>1. Screening PRD</b>Membaca 24 halaman PDF → 32 keputusan &amp; matriks ketertelusuran.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>2. Desain &amp; ML</b>Design system, dataset dummy 500 baris, regresi linear, model.json.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>3. Backend</b>Skema DB, API, auth admin/pelanggan, aturan bisnis, validasi.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>4. Frontend</b>Template Jinja, CSS apple-style, JS wizard, sidebar, akun.</div>
+    <div class="arrow">→</div>
+    <div class="step"><b>5. Uji &amp; deploy</b>60 tes pytest, uji browser, push GitHub, Vercel + KV.</div>
+  </div>
+  <p class="small">Setiap fitur diverifikasi dengan tes otomatis dan pengecekan browser; error yang ditemukan saat deploy diperbaiki langsung bersama agent lalu ditambahkan sebagai tes regresi.</p>
+
+  <div class="h3"><span>4.3</span>Contoh Prompt yang Digunakan</div>
+  <div class="grid2">
+    <div class="prompt"><span class="k">Prompt 1 — screening &amp; implementasi:</span><br>“lakukan screening terhadap prd berikut lalu buatkan saya sistem sesuai dengan arahan dan penjelasan yang terdapat dalam prd. buat agar sistem dapat digunakan dan sesuai fungsinya seperti yang tertulis dalam prd. buatkan design ui/ux yang menarik dan gunakan referensi dari website resmi apple https://www.apple.com/”</div>
+    <div class="prompt"><span class="k">Prompt 2 — perbaikan deploy &amp; realtime:</span><br>“kenapa data yang saya input menggunakan akun pelanggan tidak dapat dibuka di halaman admin? tolong perbaiki aplikasinya agar tetap realtime antara halaman pelanggan dan halaman admin”</div>
+  </div>
+  <p class="tiny" style="margin-top:1.2mm">Prompt lain: penyesuaian harga pasar Apple Store, penghapusan harga baru, tambah kondisi lensa kamera iPhone, pilihan kelengkapan “hanya kotak/charger”, kode pengajuan acak, salin kode + notifikasi atas, login pelanggan &amp; riwayat, serta perbaikan error Vercel.</p>
+
+  <div class="h3"><span>4.4</span>Kendala dan Solusi</div>
+  <table>
+    <thead><tr><th style="width:27%">Kendala</th><th>Solusi yang diterapkan</th></tr></thead>
+    <tbody>
+      <tr><td><b>Vercel <span class="code">FLASK_ENTRYPOINT_NOT_FOUND</span></b></td><td>Vercel tidak mengenali factory <span class="code">app = create_app()</span> di <span class="code">run.py</span> dan terkecoh fixture <span class="code">app</span> di <span class="code">tests/conftest.py</span>. Dibuat entrypoint eksplisit <span class="code">api/index.py</span> + <span class="code">vercel.json</span> (<span class="code">@vercel/python</span>, includeFiles <span class="code">app/**</span> dan <span class="code">ml/*</span>), dependensi runtime dipisah (<span class="code">requirements.txt</span> Flask saja) dan <span class="code">requirements-ml.txt</span>.</td></tr>
+      <tr><td><b>Admin 400 “Permintaan tidak valid” di Vercel</b></td><td>Setiap instance serverless punya <span class="code">/tmp</span> dan <span class="code">secret.key</span> acak berbeda → cookie sesi/CSRF tidak cocok antar instance. Ditambahkan kunci fallback stabil <span class="code">VERCEL_FALLBACK_SECRET</span> bila <span class="code">SECRET_KEY</span> tidak diset, cookie <span class="code">Secure</span> otomatis, serta tes login admin lintas instance.</td></tr>
+      <tr><td><b>Kirim pengajuan gagal 500 di Vercel</b></td><td>Instance baru belum memiliki baris <span class="code">customers</span> untuk <span class="code">customer_id</span> dari cookie sesi → pelanggaran foreign key. Server kini memastikan/membuat ulang akun pelanggan lokal dari sesi sebelum menyimpan pengajuan, dengan fallback <span class="code">customer_id = NULL</span>.</td></tr>
+      <tr><td><b>Data pelanggan tidak muncul di admin (404)</b></td><td>SQLite <span class="code">/tmp</span> per instance tidak dibagi. Ditambahkan <span class="code">app/shared_store.py</span>: berkas SQLite disimpan di Vercel KV/Upstash Redis, ditarik sebelum tiap request dan diunggah setelah request (journal SQLite <span class="code">DELETE</span> agar satu berkas konsisten).</td></tr>
+      <tr><td><b>Tombol “Salin kode” tidak bereaksi</b></td><td><span class="code">app.js</span> berhenti lebih awal (<span class="code">return</span>) di halaman tanpa elemen <span class="code">.reveal</span>, sehingga <span class="code">showToast</span>/<span class="code">copyText</span> tidak terdefinisi. Inisialisasi reveal dibungkus fungsi tersendiri; salin memakai <span class="code">execCommand('copy')</span> sinkron + fallback Clipboard API, notifikasi pop-up hijau di atas.</td></tr>
+      <tr><td><b>Koneksi data &amp; model di serverless</b></td><td><span class="code">DATA_DIR</span> diarahkan ke <span class="code">/tmp/tradein-instance</span> saat env <span class="code">VERCEL</span> aktif; <span class="code">ml/model_embedded.py</span> menjadi fallback bila <span class="code">model.json</span> tidak ter-bundle; migrasi kolom otomatis pada database lama.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid3">
+    <div class="card green"><h4>Pengujian</h4><div class="big" style="font-size:14pt">60 tes lulus</div><p class="sub">pytest: acceptance (AC-01–AC-12, BR, SEC, MB, akun, Vercel/KV) + model (dataset, pelatihan ulang, batas prediksi).</p></div>
+    <div class="card blue"><h4>Model AI</h4><div class="big" style="font-size:14pt">MAPE 2,48%</div><p class="sub">MAE Rp 202.259 · RMSE Rp 307.413 · R² 0,9950 · target PRD ≤ 10%.</p></div>
+    <div class="card"><h4>Katalog harga</h4><div class="big" style="font-size:14pt">103 varian</div><p class="sub">73 iPhone · 16 iPad · 14 MacBook; 100 aktif, 3 nonaktif; 46 keluarga model aktif; harga pasar Apple Store 23 Des 2026.</p></div>
+  </div>
+  <div class="pf"><span>Apple Trade-In Estimator · Laporan Proyek UAS AI dalam Bisnis</span><span><b>4</b> / 15</span></div>
+</div>
+
+<!-- ================= HALAMAN 5 : DAMPAK & KESIMPULAN ================= -->
+<div class="page tight">
+  <div class="ph"><span><b>Bagian 1 — Laporan</b> · Dampak Bisnis dan Kesimpulan</span><span>Hal. 5 / 15</span></div>
+  <div class="sec-head"><span class="sec-num">5</span><h2>Dampak Bisnis dan Kesimpulan</h2></div>
+
+  <div class="h3"><span>5.1</span>Ukuran Keberhasilan (KPI) dan Capaian</div>
+  <table>
+    <thead><tr><th style="width:19%">Metrik</th><th style="width:27%">Definisi</th><th style="width:19%">Target / cara baca</th><th>Status pada proyek</th></tr></thead>
+    <tbody>
+      <tr><td><b>Waktu estimasi</b></td><td>Dari membuka form sampai estimasi tampil</td><td>Median ≤ 2 menit</td><td>API estimasi ± 12–20 ms; wizard 3 langkah dirancang &lt; 2 menit (uji pengguna formal belum dilakukan)</td></tr>
+      <tr><td><b>MAE</b></td><td>Rata-rata |estimasi − aktual| data uji</td><td>Dilaporkan; rentang estimasi</td><td><b>Rp 202.259</b> (data uji dummy) → dipakai sebagai rentang ± MAE</td></tr>
+      <tr><td><b>MAPE</b></td><td>Rata-rata persentase error data uji</td><td>≤ 10% (usulan)</td><td><b>2,48%</b> — tercapai (RMSE Rp 307.413; R² 0,9950)</td></tr>
+      <tr><td><b>Keberhasilan pengajuan</b></td><td>Pengajuan selesai tanpa bantuan ÷ peserta uji</td><td>≥ 85% saat usability test</td><td>Alur 3 langkah + prefill akun + validasi inline; pengukuran formal belum dilakukan</td></tr>
+      <tr><td><b>Waktu proses admin</b></td><td>Dari buka detail sampai status diputuskan</td><td>Median ≤ 10 menit</td><td>Satu halaman detail: harga akhir, alasan otomatis, Setujui/Tolak/Selesai; pengukuran formal belum dilakukan</td></tr>
+      <tr><td><b>Selisih besar</b></td><td>Harga akhir beda &gt; 10% dari estimasi ÷ pengajuan Selesai</td><td>Dipantau; target setelah pilot</td><td>Badge “Selisih besar” di dashboard; alasan wajib diisi admin (BR-06)</td></tr>
+      <tr><td><b>Integritas &amp; realtime</b></td><td>Data pelanggan terlihat di admin; restart tidak menghilangkan data</td><td>Uji restart &amp; lintas instance</td><td>SQLite persisten lokal; di Vercel disinkronkan ke Redis/KV tiap request (diuji 2 instance)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="h3"><span>5.2</span>Manfaat Bisnis</div>
+  <div class="grid2">
+    <div class="card green"><h4>Bagi pelanggan</h4><p class="small" style="margin:0">Estimasi cepat &amp; transparan (nilai, rentang, faktor), pengajuan tanpa antre, kode unik untuk melacak status, riwayat tersimpan di akun, serta kejelasan bahwa harga akhir ditentukan setelah pemeriksaan dan pelanggan boleh menolak.</p></div>
+    <div class="card blue"><h4>Bagi admin toko</h4><p class="small" style="margin:0">Penilaian konsisten dari satu model, daftar pengajuan dengan filter/cari, validasi selisih &gt; 10% + alasan, transisi status tervalidasi &amp; tercatat, katalog varian &amp; harga pasar, dashboard MAE/MAPE, dan evaluasi model.</p></div>
+    <div class="card"><h4>Bagi bisnis &amp; akademik</h4><p class="small" style="margin:0">Data pengajuan dan riwayat status menjadi dasar perbaikan harga dan proses; sistem dapat dilatih ulang saat harga pasar berubah; seluruh kode, dataset dummy, dan tes tersedia untuk reproduksi.</p></div>
+    <div class="card amber"><h4>Efisiensi operasional</h4><p class="small" style="margin:0">Menghilangkan hitung ulang manual, mengurangi perbedaan antar petugas, dan mempercepat keputusan karena kondisi, estimasi, dan harga akhir tersaji dalam satu tampilan; admin menemukan pengajuan hanya dengan kode atau nama.</p></div>
+  </div>
+
+  <div class="h3"><span>5.3</span>Risiko, Etika, dan Batasan</div>
+  <table>
+    <thead><tr><th style="width:24%">Risiko / isu etika</th><th>Mitigasi &amp; sikap proyek</th></tr></thead>
+    <tbody>
+      <tr><td><b>Harga pasar berubah</b></td><td>Harga acuan bertanggal (23 Desember 2026), katalog dipisah di <span class="code">ml/catalog_data.py</span>, tersedia skrip pelatihan ulang. UI hanya menampilkan harga pasar bekas.</td></tr>
+      <tr><td><b>Model linear terlalu sederhana</b></td><td>Estimasi dibatasi <span class="code">[0, harga pasar bekas]</span>, disertai rentang ± MAE dan disclaimer; contoh prediksi benar/meleset ditampilkan terbuka di halaman evaluasi.</td></tr>
+      <tr><td><b>Target nilai tukar adalah simulasi</b></td><td>Dilatih dari target dummy (harga bekas × rasio trade-in 85% × penyesuaian kondisi + derau) — bukan janji harga dan bukan angka resmi Apple atau toko mana pun.</td></tr>
+      <tr><td><b>Privasi data pelanggan</b></td><td>Hanya nama, email, telepon seperlunya; data demo dummy; pelacakan butuh kode + kontak cocok; rate limit 5 percobaan/5 menit; tidak ada data pribadi asli.</td></tr>
+      <tr><td><b>Ketergantungan pada AI coding agent</b></td><td>Setiap perubahan diverifikasi 60 tes otomatis dan uji browser; prompt, keputusan, dan kendala dicatat di dokumen screening &amp; laporan; mahasiswa memahami alur model dan kode.</td></tr>
+      <tr><td><b>Tanggung jawab merek</b></td><td>Proyek akademik, bukan produk resmi Apple Inc. Harga pasar Apple Store dipakai sebagai referensi simulasi; tidak memakai aset berhak cipta Apple.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="h3"><span>5.4</span>Kesimpulan</div>
+  <p class="small">Apple Trade-In Estimator mengubah proses tukar tambah manual yang lambat dan tidak konsisten menjadi alur digital terukur: pelanggan login, memilih perangkat, mengisi kondisi, memperoleh estimasi transparan dari regresi linear, mengajukan trade-in dengan kode unik acak, lalu melacak status dan riwayat di akunnya. Admin memperoleh alat kerja terstruktur untuk memeriksa, menetapkan harga akhir dengan validasi alasan, mengelola katalog harga pasar, memantau MAE/MAPE, dan mengevaluasi model. Seluruh kebutuhan inti PRD (ES, PG, LC, AK, AD, PM, DB, BR) terpenuhi, ditambah login pelanggan, riwayat akun, kondisi lensa kamera iPhone, empat opsi kelengkapan, kode acak, notifikasi salin kode, serta deploy Vercel dengan sinkronisasi data realtime. Model mencapai MAPE 2,48% pada data uji dummy dan seluruh 60 tes otomatis lulus.</p>
+
+  <div class="h3"><span>5.5</span>Saran Pengembangan</div>
+  <ul class="small" style="margin-bottom:0">
+    <li><b>Persistensi produksi:</b> migrasikan SQLite ke PostgreSQL/Neon atau basis data terkelola agar tidak bergantung pada sinkronisasi berkas Redis dan tahan trafik bersamaan.</li>
+    <li><b>Keamanan akun:</b> tambahkan OTP email/WhatsApp atau password untuk data nyata, serta kebijakan retensi &amp; penghapusan sesuai UU Pelindungan Data Pribadi.</li>
+    <li><b>Kualitas model:</b> gunakan data transaksi nyata (dengan persetujuan), bandingkan dengan model non-linear (gradient boosting), tambahkan validasi silang &amp; monitoring drift harga.</li>
+    <li><b>Fitur &amp; evaluasi:</b> unggah foto kondisi, notifikasi status, pembayaran/pencairan kredit, multi-admin dengan peran, ekspor laporan PDF/CSV, serta usability test formal untuk memverifikasi target ≥ 85% dan median waktu.</li>
+  </ul>
+  <div class="pf"><span>Apple Trade-In Estimator · Laporan Proyek UAS AI dalam Bisnis</span><span><b>5</b> / 15</span></div>
+</div>
+
+<!-- ================= HALAMAN 6 : BERANDA ================= -->
+<div class="page">
+  <div class="ph"><span><b>Bagian 2 — Aplikasi</b> · Screenshot &amp; Penjelasan</span><span>Hal. 6 / 15</span></div>
+  <div class="app-banner">
+    <span class="page-badge">6</span>
+    <div><h2>Beranda &amp; Sidebar Navigasi</h2><div class="sub">Halaman pertama website — titik masuk pelanggan dan admin.</div></div>
+    <div class="roles"><span class="tag blue">Pelanggan</span><span class="tag">Publik</span></div>
+  </div>
+  <div class="shot-frame"><img src="assets/01-beranda.png" style="height:82mm" alt="Beranda"></div>
+  <div class="cap"><b>Gambar 6.1</b> — Hero beranda: headline “Tukar lama. Milik yang baru.”, tombol <i>Mulai estimasi</i>, tautan <i>Lacak status pengajuan</i>, statistik katalog aktif, dan visual ponsel dekoratif dengan contoh estimasi.</div>
+  <div class="shot-frame"><img src="assets/02-sidebar.png" style="height:58mm" alt="Sidebar navigasi"></div>
+  <div class="cap"><b>Gambar 6.2</b> — Sidebar navigasi muncul saat logo Apple di kanan atas diklik (Beranda, Cara Kerja, Lacak Status, Login/Pengajuan Saya, Admin).</div>
+  <div class="note-grid">
+    <div class="note"><h4>Fungsi halaman</h4><p>Memperkenalkan layanan, menjelaskan cara kerja 3–4 langkah, menampilkan kategori iPhone/iPad/MacBook beserta rentang harga pasar bekas, keunggulan transparansi model AI, FAQ, dan disclaimer. Tombol “Mulai estimasi” mengarah ke login pelanggan bila belum masuk.</p></div>
+    <div class="note"><h4>Role yang mengakses</h4><p>Publik/pelanggan tanpa batas. Sidebar menampilkan menu <b>Login</b> untuk tamu; setelah pelanggan masuk, sidebar menampilkan nama, email, menu <b>Pengajuan Saya</b>, dan tombol <b>Keluar</b>. Admin masuk melalui menu Admin.</p></div>
+    <div class="note"><h4>Cara penggunaan</h4><p>Klik <b>Mulai estimasi</b> untuk memulai alur (login bila diperlukan), atau <b>Lacak status pengajuan</b>. Klik ikon Apple di kanan atas untuk membuka sidebar; tutup dengan tombol ×, klik overlay, atau tombol Esc.</p></div>
+    <div class="note"><h4>Kaitan dengan masalah bisnis</h4><p>Menjawab masalah “pelanggan tidak tahu perkiraan nilai sebelum datang”: nilai, langkah, transparansi faktor, dan batas tanggung jawab harga akhir dijelaskan sejak halaman pertama sehingga ekspektasi pelanggan realistis.</p></div>
+  </div>
+  <div class="pf"><span>Apple Trade-In Estimator · Bagian 2 — Aplikasi</span><span><b>6</b> / 15</span></div>
+</div>
+
+<!-- ================= HALAMAN 7 : LOGIN PELANGGAN ================= -->
+<div class="page">
+  <div class="ph"><span><b>Bagian 2 — Aplikasi</b> · Screenshot &amp; Penjelasan</span><span>Hal. 7 / 15</span></div>
+  <div class="app-banner">
+    <span class="page-badge">7</span>
+    <div><h2>Login Pelanggan</h2><div class="sub">Identitas pelanggan: nama lengkap, email, dan nomor telepon.</div></div>
+    <div class="roles"><span class="tag blue">Pelanggan</span><span class="tag amber">Akun tersimpan</span></div>
+  </div>
+  <div class="shot-frame"><img src="assets/03-login-pelanggan.png" style="height:96mm" alt="Login pelanggan"></div>
+  <div class="cap"><b>Gambar 7.1</b> — Halaman <span class="code">/login?next=/estimasi</span> yang muncul setelah pelanggan menekan “Mulai estimasi”. Field: Nama lengkap, Email, Nomor telepon.</div>
+  <div class="note-grid">
+    <div class="note"><h4>Fungsi halaman</h4><p>Mengidentifikasi pelanggan sebelum estimasi. Data disimpan di tabel <span class="code">customers</span> (email unik, dibuat_pada, terakhir_masuk). Jika email sudah pernah terdaftar, data akun diperbarui dan pelanggan langsung masuk kembali tanpa registrasi ulang; sesi bertahan 30 hari.</p></div>
+    <div class="note"><h4>Role yang mengakses</h4><p>Pelanggan (tamu). Pengguna yang belum login dan membuka <span class="code">/estimasi</span> atau <span class="code">/akun</span> otomatis diarahkan ke halaman ini dengan parameter <span class="code">next</span>. Menu <b>Login</b> di sidebar juga menuju halaman ini.</p></div>
+    <div class="note"><h4>Cara penggunaan</h4><p>Isi nama lengkap, email valid, dan nomor telepon 8–15 digit. Klik <b>Masuk &amp; mulai estimasi</b>. Jika valid, pelanggan diarahkan ke halaman estimasi dengan pesan sambutan; data pengajuan nanti terisi otomatis dari akun.</p></div>
+    <div class="note"><h4>Kaitan dengan masalah bisnis</h4><p>Menghubungkan pengajuan dengan identitas pelanggan sehingga riwayat perangkat dapat dicek kembali saat login berikutnya, kontak tidak perlu diketik ulang, dan admin yakin data pelanggan konsisten. Validasi server mencegah email/telepon tidak valid.</p></div>
+  </div>
+  <div class="pf"><span>Apple Trade-In Estimator · Bagian 2 — Aplikasi</span><span><b>7</b> / 15</span></div>
+</div>
+
+<!-- ================= HALAMAN 8 : ESTIMASI LANGKAH 1 & 2 ================= -->
+<div class="page">
+  <div class="ph"><span><b>Bagian 2 — Aplikasi</b> · Screenshot &amp; Penjelasan</span><span>Hal. 8 / 15</span></div>
+  <div class="app-banner">
+    <span class="page-badge">8</span>
+    <div><h2>Estimasi — Langkah 1 &amp; 2</h2><div class="sub">Pilih perangkat lalu isi kondisi perangkat.</div></div>
+    <div class="roles"><span class="tag blue">Pelanggan</span><span class="tag green">3 langkah</span></div>
+  </div>
+  <div class="two-shots">
+    <div>
+      <div class="shot-frame"><img src="assets/04-estimasi-perangkat.png" style="height:55mm" alt="Langkah 1"></div>
+      <div class="cap"><b>Gambar 8.1</b> — Langkah 1: kategori, model aktif, kapasitas/varian, usia (bulan), ringkasan &amp; harga pasar bekas.</div>
+    </div>
+    <div>
+      <div class="shot-frame contain"><img src="assets/05-estimasi-kondisi.png" style="height:55mm" alt="Langkah 2"></div>
+      <div class="cap"><b>Gambar 8.2</b> — Langkah 2: kondisi layar, bodi, lensa kamera (khusus iPhone), battery health, kelengkapan 4 pilihan.</div>
+    </div>
+  </div>
+  <div class="shot-frame contain"><img src="assets/05-estimasi-kondisi.png" style="height:82mm" alt="Langkah 2 detail"></div>
+  <div class="cap"><b>Gambar 8.3</b> — Tampilan lengkap langkah kondisi (iPhone 15 · 128 GB): semua pilihan kondisi berlabel dan ringkasan samping terisi otomatis.</div>
+  <div class="note-grid">
+    <div class="note"><h4>Fungsi halaman</h4><p><b>Langkah 1</b> memilih kategori (iPhone/iPad/MacBook), keluarga model aktif (46 keluarga, 100 varian aktif), varian kapasitas, dan usia 0–120 bulan; harga pasar bekas tampil per model/varian. <b>Langkah 2</b> memilih kondisi layar 0–3, bodi 0–3, lensa kamera 0–3 hanya untuk iPhone, battery health 0–100, dan kelengkapan: Lengkap, Hanya kotak, Hanya charger, atau Tidak lengkap.</p></div>
+    <div class="note"><h4>Role &amp; cara penggunaan</h4><p>Pelanggan yang sudah login. Pilih kartu kategori → model → pil kapasitas, geser/isi usia, klik <b>Lanjut</b>. Di langkah 2 pilih kartu kondisi, atur battery health, klik <b>Hitung estimasi</b>. Validasi klien &amp; server menandai field kosong/tidak valid (mis. battery 120 ditolak).</p></div>
+    <div class="note wide"><h4>Kaitan dengan masalah bisnis</h4><p>Standarisasi input kondisi (pilihan bertingkat dengan deskripsi singkat) mengurangi kesalahan pelapor kondisi dan menjadi dasar perhitungan yang konsisten. Pilihan kelengkapan yang lebih rinci (hanya kotak / hanya charger) serta kondisi lensa kamera khusus iPhone membuat penilaian lebih adil dan mendekati kondisi nyata di lapangan.</p></div>
+  </div>
+  <div class="pf"><span>Apple Trade-In Estimator · Bagian 2 — Aplikasi</span><span><b>8</b> / 15</span></div>
+</div>
+
+<!-- ================= HALAMAN 9 : HASIL ESTIMASI (FITUR AI) ================= -->
+<div class="page">
+  <div class="ph"><span><b>Bagian 2 — Aplikasi</b> · Fitur AI Opsi A</span><span>Hal. 9 / 15</span></div>
+  <div class="app-banner">
+    <span class="page-badge">9</span>
+    <div><h2>Hasil Estimasi — Fitur AI (Input &amp; Output)</h2><div class="sub">Regresi linear menghitung estimasi, rentang ± MAE, dan kontribusi faktor.</div></div>
+    <div class="roles"><span class="tag blue">Pelanggan</span><span class="tag green">Fitur AI</span></div>
+  </div>
+  <div class="shot-frame contain"><img src="assets/06-estimasi-hasil.png" style="height:78mm" alt="Hasil estimasi"></div>
+  <div class="cap"><b>Gambar 9.1</b> — <span class="code">/estimasi</span> langkah 3: estimasi Rp 7.715.063, rentang Rp 7.512.804 – Rp 7.917.322 (± Rp 202.259), disclaimer, harga pasar bekas acuan, dan bar faktor kontribusi.</div>
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <h4>Contoh Input (dari form)</h4>
+        <table class="io-table" style="margin:0">
+          <tbody>
+            <tr><td>Model / varian</td><td><b>iPhone 15 · 128 GB</b></td></tr>
+            <tr><td>Usia</td><td>18 bulan</td></tr>
+            <tr><td>Kondisi layar / bodi / kamera</td><td>Mulus / Lecet halus / Lecet halus</td></tr>
+            <tr><td>Battery health</td><td>88%</td></tr>
+            <tr><td>Kelengkapan</td><td>Lengkap (kotak &amp; charger)</td></tr>
+            <tr><td>Harga pasar bekas varian</td><td>Rp 10.099.000</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="card blue">
+        <h4>Contoh Output (dari model AI)</h4>
+        <table class="io-table" style="margin:0">
+          <tbody>
+            <tr><td>Estimasi harga tukar</td><td><b>Rp 7.715.063</b></td></tr>
+            <tr><td>Rentang (± MAE)</td><td>Rp 7.512.804 – Rp 7.917.322</td></tr>
+            <tr><td>Harga pasar bekas</td><td>Rp 8.886.696 (nilai awal)</td></tr>
+            <tr><td>Usia perangkat</td><td>−Rp 136.387 (mengurangi)</td></tr>
+            <tr><td>Kondisi bodi</td><td>−Rp 393.717 (mengurangi)</td></tr>
+            <tr><td>Kondisi lensa kamera</td><td>−Rp 488.889 (mengurangi)</td></tr>
+            <tr><td>Battery health</td><td>−Rp 152.969 (mengurangi)</td></tr>
+            <tr><td>Kapasitas / layar / kelengkapan</td><td>+Rp 329 / Rp 0 / Rp 0 (tidak signifikan)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="note-grid" style="margin-top:2.2mm">
+    <div class="note"><h4>Fungsi halaman</h4><p>Menampilkan hasil prediksi model regresi linear yang dihitung backend dari <span class="code">ml/model.json</span> dalam ± 12 ms. Estimasi dibatasi 0 ≤ nilai ≤ harga pasar bekas (BR-03) dan selalu disertai pernyataan bahwa harga akhir ditentukan setelah pemeriksaan (BR-10). Tombol <b>Ajukan trade-in</b> melanjutkan ke form pengajuan; <b>Ubah kondisi</b> kembali ke langkah 2.</p></div>
+    <div class="note"><h4>Role &amp; kaitan masalah bisnis</h4><p>Pelanggan yang sudah login. Transparansi faktor menjawab masalah ketidakpastian nilai: pelanggan melihat alasan angka (usia, bodi, kamera, baterai) sehingga selisih dengan harga akhir dapat dipahami. Bila model.json tidak tersedia, estimator menampilkan pesan gangguan (503) tanpa menghentikan halaman lain.</p></div>
+  </div>
+  <div class="pf"><span>Apple Trade-In Estimator · Bagian 2 — Aplikasi</span><span><b>9</b> / 15</span></div>
+</div>
+
+<!-- ================= HALAMAN 10 : FORM PENGAJUAN & SUKSES ================= -->
+<div class="page">
+  <div class="ph"><span><b>Bagian 2 — Aplikasi</b> · Screenshot &amp; Penjelasan</span><span>Hal. 10 / 15</span></div>
+  <div class="app-banner">
+    <span class="page-badge">10</span>
+    <div><h2>Form Pengajuan &amp; Kode Pengajuan</h2><div class="sub">Dari estimasi menjadi pengajuan resmi dengan kode unik.</div></div>
+    <div class="roles"><span class="tag blue">Pelanggan</span><span class="tag green">Idempoten</span></div>
+  </div>
+  <div class="two-shots">
+    <div>
+      <div class="shot-frame"><img src="assets/07-form-pengajuan.png" style="height:70mm" alt="Form pengajuan"></div>
+      <div class="cap"><b>Gambar 10.1</b> — Panel “Ajukan trade-in”: nama &amp; kontak terisi otomatis dari akun (readonly), jadwal kunjungan WITA, tombol Kirim pengajuan.</div>
+    </div>
+    <div>
+      <div class="shot-frame"><img src="assets/08-pengajuan-sukses.png" style="height:70mm" alt="Pengajuan sukses"></div>
+      <div class="cap"><b>Gambar 10.2</b> — Layar sukses: kode <span class="code">TI-2026-7X6H</span> (acak per pengajuan), tombol Salin kode, ringkasan status Diajukan, tombol Lacak status.</div>
+    </div>
+  </div>
+  <div class="note-grid">
+    <div class="note"><h4>Fungsi halaman</h4><p>Menampilkan ringkasan estimasi dan form pengajuan: nama, kontak (email/telepon), jadwal kunjungan. Server menyimpan snapshot perangkat, kondisi, dan estimasi saat pengajuan dibuat (BR-04), membuat kode unik acak <span class="code">TI-YYYY-XXXX</span> (4 karakter alfanumerik tanpa 0/O/1/I), dan status <b>Diajukan</b>. Kunci idempotensi mencegah pengajuan ganda bila tombol diklik dua kali.</p></div>
+    <div class="note"><h4>Role &amp; cara penggunaan</h4><p>Pelanggan yang sudah login. Klik <b>Ajukan trade-in</b> pada halaman hasil, periksa nama/email terisi otomatis, pilih tanggal &amp; jam kunjungan (WITA), klik <b>Kirim pengajuan</b>. Setelah berhasil, salin kode melalui tombol <b>Salin kode</b> — muncul notifikasi hijau di atas layar bahwa kode berhasil disalin.</p></div>
+    <div class="note"><h4>Kaitan dengan masalah bisnis</h4><p>Mengubah niat pelanggan menjadi pengajuan tercatat tanpa hambatan administrasi; kode acak mengurangi tebakan/duplikasi kode; data pengajuan langsung tersedia untuk admin dan pelacakan pelanggan.</p></div>
+    <div class="note"><h4>Ketahanan kondisi gagal</h4><p>Validasi server menolak input tidak valid dan menandai kolom; koneksi terputus menampilkan pesan agar memeriksa pelacakan tanpa mengajukan ulang; model dinonaktifkan → ditolak 409 dan UI menawarkan memilih model lain; data tersimpan di KV pada deploy serverless.</p></div>
+  </div>
+  <div class="pf"><span>Apple Trade-In Estimator · Bagian 2 — Aplikasi</span><span><b>10</b> / 15</span></div>
+</div>
+
+<!-- ================= HALAMAN 11 : LACAK & AKUN ================= -->
+<div class="page">
+  <div class="ph"><span><b>Bagian 2 — Aplikasi</b> · Screenshot &amp; Penjelasan</span><span>Hal. 11 / 15</span></div>
+  <div class="app-banner">
+    <span class="page-badge">11</span>
+    <div><h2>Lacak Status &amp; Pengajuan Saya</h2><div class="sub">Memantau status pengajuan dan melihat seluruh riwayat akun.</div></div>
+    <div class="roles"><span class="tag blue">Pelanggan</span><span class="tag amber">Kode + kontak</span></div>
+  </div>
+  <div class="two-shots">
+    <div>
+      <div class="shot-frame"><img src="assets/09-lacak-status.png" style="height:68mm" alt="Lacak status"></div>
+      <div class="cap"><b>Gambar 11.1</b> — <span class="code">/lacak</span>: hasil pelacakan menampilkan status, estimasi, harga akhir, rincian perangkat, dan riwayat; form terpusat saat belum ada hasil.</div>
+    </div>
+    <div>
+      <div class="shot-frame"><img src="assets/10-pengajuan-saya.png" style="height:68mm" alt="Pengajuan saya"></div>
+      <div class="cap"><b>Gambar 11.2</b> — <span class="code">/akun</span>: profil login tersimpan dan riwayat seluruh pengajuan perangkat pelanggan (kode, tanggal, estimasi, harga akhir, status).</div>
+    </div>
+  </div>
+  <div class="note-grid">
+    <div class="note"><h4>Fungsi halaman</h4><p><b>Lacak</b>: pelanggan memasukkan kode + kontak; bila cocok, sistem menampilkan status, estimasi, harga akhir (bila ada), alasan revisi/penolakan, dan riwayat perubahan status. Bila tidak cocok, pesan umum “Kode atau kontak tidak cocok” tanpa mengungkap apakah kode ada (LC-02/BR-11). Hasil otomatis terlihat tanpa harus menggulir. <b>Pengajuan Saya</b>: profil akun + seluruh pengajuan milik email tersebut.</p></div>
+    <div class="note"><h4>Role &amp; cara penggunaan</h4><p><b>Lacak</b> dapat diakses publik/pelanggan tanpa login dengan kode+email atau nomor telepon; kontak pelanggan yang login terisi otomatis. <b>Pengajuan Saya</b> hanya untuk pelanggan yang login (tamu diarahkan ke login). Klik <b>Lacak / lihat detail</b> pada kartu riwayat untuk membuka status lengkap; tombol <b>Batalkan pengajuan</b> tersedia hanya saat status masih Diajukan.</p></div>
+    <div class="note"><h4>Kaitan dengan masalah bisnis</h4><p>Menghilangkan ketidakpastian “pengajuan saya sudah sampai mana?”; pelanggan tidak perlu menghubungi toko. Riwayat permanen per akun memenuhi kebutuhan data pelanggan tersimpan dan memudahkan tindak lanjut jika login kembali di perangkat lain.</p></div>
+    <div class="note"><h4>Privasi &amp; keamanan</h4><p>Data pelanggan lain tidak pernah ditampilkan; endpoint pelacakan dibatasi 5 percobaan gagal per 5 menit per IP; kode acak sulit ditebak; pengajuan lama dengan kontak email sama otomatis ditautkan ke akun saat login.</p></div>
+  </div>
+  <div class="pf"><span>Apple Trade-In Estimator · Bagian 2 — Aplikasi</span><span><b>11</b> / 15</span></div>
+</div>
+
+<!-- ================= HALAMAN 12 : ADMIN LOGIN & DAFTAR ================= -->
+<div class="page">
+  <div class="ph"><span><b>Bagian 2 — Aplikasi</b> · Screenshot &amp; Penjelasan</span><span>Hal. 12 / 15</span></div>
+  <div class="app-banner">
+    <span class="page-badge">12</span>
+    <div><h2>Admin — Login &amp; Daftar Pengajuan</h2><div class="sub">Akses terproteksi dan pemantauan semua pengajuan pelanggan.</div></div>
+    <div class="roles"><span class="tag dark">Admin</span><span class="tag green">Realtime</span></div>
+  </div>
+  <div class="two-shots">
+    <div>
+      <div class="shot-frame"><img src="assets/11-admin-login.png" style="height:54mm" alt="Admin login"></div>
+      <div class="cap"><b>Gambar 12.1</b> — <span class="code">/admin/login</span>: login email + password admin, logo Apple “Dashboard” di kanan atas untuk kembali ke beranda, akun demo.</div>
+    </div>
+    <div>
+      <div class="shot-frame"><img src="assets/12-admin-daftar.png" style="height:54mm" alt="Admin daftar"></div>
+      <div class="cap"><b>Gambar 12.2</b> — <span class="code">/admin/pengajuan</span>: filter status, pencarian kode/nama, daftar terbaru lebih dulu; baris pertama <span class="code">TI-2026-7X6H</span> (Dina Kartika) adalah pengajuan baru dari pelanggan.</div>
+    </div>
+  </div>
+  <div class="note-grid">
+    <div class="note"><h4>Fungsi halaman</h4><p><b>Login admin</b> memverifikasi email &amp; password yang di-hash scrypt, membuat sesi 8 jam tidak aktif, cookie HttpOnly + SameSite (+ Secure di HTTPS), CSRF token, dan rate limit login. <b>Daftar pengajuan</b> (AD-01) menampilkan kode, pelanggan, perangkat/varian, estimasi, harga akhir, status, jadwal, dan waktu dibuat (WITA), dengan filter status serta pencarian kode/nama.</p></div>
+    <div class="note"><h4>Role &amp; cara penggunaan</h4><p>Hanya admin. Pengguna yang belum login diarahkan ke halaman login (AK-01). Setelah masuk, admin memilih tab status (Diajukan, Diperiksa, Disetujui, Selesai, Ditolak, Dibatalkan), mengetik kata kunci lalu <b>Cari</b>, dan klik <b>Detail</b> untuk memproses pengajuan.</p></div>
+    <div class="note"><h4>Kaitan dengan masalah bisnis</h4><p>Menyatukan semua pengajuan pelanggan dalam satu antrean terstruktur; pengajuan yang dikirim pelanggan langsung terlihat (sinkronisasi SQLite ↔ Vercel KV/Upstash Redis) sehingga tidak ada lagi data yang “hilang” antar halaman. Filter dan pencarian mempercepat pencarian kasus.</p></div>
+    <div class="note"><h4>Bukti realtime</h4><p>Pada pengujian, pelanggan “Dina Kartika” mengajukan iPhone 15 128 GB dan mendapat kode <span class="code">TI-2026-7X6H</span>; kode tersebut langsung muncul di daftar admin dan dapat dibuka di halaman detail (tes otomatis dua instance serverless juga lulus).</p></div>
+  </div>
+  <div class="pf"><span>Apple Trade-In Estimator · Bagian 2 — Aplikasi</span><span><b>12</b> / 15</span></div>
+</div>
+
+<!-- ================= HALAMAN 13 : ADMIN DETAIL & DASHBOARD ================= -->
+<div class="page">
+  <div class="ph"><span><b>Bagian 2 — Aplikasi</b> · Screenshot &amp; Penjelasan</span><span>Hal. 13 / 15</span></div>
+  <div class="app-banner">
+    <span class="page-badge">13</span>
+    <div><h2>Admin — Detail Pengajuan &amp; Dashboard</h2><div class="sub">Pemeriksaan, harga akhir, keputusan status, dan ringkasan kinerja.</div></div>
+    <div class="roles"><span class="tag dark">Admin</span></div>
+  </div>
+  <div class="shot-frame"><img src="assets/13-admin-detail.png" style="height:89mm" alt="Admin detail"></div>
+  <div class="cap"><b>Gambar 13.1</b> — <span class="code">/admin/pengajuan/TI-2026-0005</span>: data pelanggan &amp; perangkat, estimasi vs harga akhir, form harga akhir + alasan, tombol Simpan/Setujui/Tolak, dan riwayat status.</div>
+  <div class="shot-frame"><img src="assets/14-admin-dashboard.png" style="height:62mm" alt="Dashboard"></div>
+  <div class="cap"><b>Gambar 13.2</b> — <span class="code">/admin/dashboard</span>: kartu total &amp; pengajuan Selesai, MAE/MAPE dari harga akhir, bar chart per status/kategori, tabel rincian selisih.</div>
+  <div class="note-grid">
+    <div class="note"><h4>Fungsi halaman</h4><p><b>Detail</b>: menampilkan snapshot pengajuan (perangkat, varian, kondisi termasuk lensa kamera iPhone, kelengkapan 4 opsi), riwayat log. Saat status Diperiksa, admin mengisi harga akhir; bila selisih &gt; 10% dari estimasi alasan wajib diisi (AD-03/BR-06). Tombol <b>Setujui</b>/<b>Tolak</b> memvalidasi transisi (BR-07); <b>Tandai selesai</b> mencatat serah terima; setiap perubahan tercatat siapa, kapan, dari–ke (BR-09).</p></div>
+    <div class="note"><h4>Role &amp; cara penggunaan</h4><p>Admin. Klik <b>Mulai periksa</b> saat perangkat diperiksa → status Diperiksa → isi harga akhir &amp; alasan → <b>Setujui</b> atau <b>Tolak</b> → setelah disetujui, <b>Tandai selesai</b>. Dashboard menghitung MAE = rata-rata |estimasi − harga akhir| dan MAPE = rata-rata |selisih| ÷ harga akhir × 100% hanya dari pengajuan Selesai.</p></div>
+    <div class="note wide"><h4>Kaitan dengan masalah bisnis</h4><p>Admin bekerja dalam satu layar (waktu proses lebih singkat); aturan alasan wajib menjaga transparansi ketika harga akhir berbeda jauh dari estimasi; dashboard memberi umpan balik berbasis data untuk mengevaluasi akurasi estimasi dan kualitas layanan.</p></div>
+  </div>
+  <div class="pf"><span>Apple Trade-In Estimator · Bagian 2 — Aplikasi</span><span><b>13</b> / 15</span></div>
+</div>
+
+<!-- ================= HALAMAN 14 : ADMIN PERANGKAT ================= -->
+<div class="page">
+  <div class="ph"><span><b>Bagian 2 — Aplikasi</b> · Screenshot &amp; Penjelasan</span><span>Hal. 14 / 15</span></div>
+  <div class="app-banner">
+    <span class="page-badge">14</span>
+    <div><h2>Admin — Kelola Model Perangkat</h2><div class="sub">Katalog 103 varian Apple dengan harga pasar bekas.</div></div>
+    <div class="roles"><span class="tag dark">Admin</span><span class="tag blue">CRUD</span></div>
+  </div>
+  <div class="shot-frame"><img src="assets/15-admin-perangkat.png" style="height:92mm" alt="Admin perangkat"></div>
+  <div class="cap"><b>Gambar 14.1</b> — <span class="code">/admin/perangkat</span>: ringkasan 48 keluarga model · 100 varian aktif · 3 nonaktif, form tambah varian (nama model, varian, kategori, kapasitas GB, harga pasar bekas), daftar keluarga model dengan varian dan tombol Nonaktifkan/Ubah.</div>
+  <div class="note-grid">
+    <div class="note"><h4>Fungsi halaman</h4><p>CRUD model perangkat (PM-01): tambah, ubah, dan nonaktifkan/aktifkan varian. Setiap varian menyimpan nama model, kategori (iPhone/iPad/MacBook), label varian (mis. 128 GB, Wi-Fi · 128 GB, 16/1 TB), kapasitas GB, dan harga pasar bekas. Harga pasar baru tetap disimpan di data tetapi tidak ditampilkan di UI sesuai permintaan. Kuis harga pasar (Sumber: Apple Store, 23 Des 2026) mencakup 73 varian iPhone, 16 iPad, 14 MacBook.</p></div>
+    <div class="note"><h4>Role &amp; cara penggunaan</h4><p>Hanya admin. Gunakan panel kiri <b>Tambah varian model</b>; untuk mengubah klik <b>Ubah</b> pada baris varian lalu simpan. Tombol <b>Nonaktifkan</b> meminta konfirmasi dan membuat varian tidak tampil bagi pelanggan (BR-01/PM-02); pengajuan lama tetap utuh karena menyimpan snapshot model, varian, dan harga saat pengajuan dibuat (BR-04).</p></div>
+    <div class="note"><h4>Kaitan dengan masalah bisnis</h4><p>Daftar perangkat dan harga yang terpusat memastikan pelanggan memilih model nyata yang tersedia; perubahan harga pasar dapat dilakukan tanpa mengubah pengajuan yang sudah berjalan; validasi server menolak nama/varian duplikat, kapasitas tidak wajar, dan harga ≤ 0.</p></div>
+    <div class="note"><h4>Integritas data</h4><p>Nama model + varian unik; kolom harga pasar bekas menjadi batas atas estimasi; bila model dinonaktifkan di tengah proses estimasi, server menolak dengan 409 <span class="code">MODEL_TIDAK_AKTIF</span> dan UI menawarkan memilih model lain.</p></div>
+  </div>
+  <div class="pf"><span>Apple Trade-In Estimator · Bagian 2 — Aplikasi</span><span><b>14</b> / 15</span></div>
+</div>
+
+<!-- ================= HALAMAN 15 : ADMIN EVALUASI ================= -->
+<div class="page">
+  <div class="ph"><span><b>Bagian 2 — Aplikasi</b> · Evaluasi Fitur AI</span><span>Hal. 15 / 15</span></div>
+  <div class="app-banner">
+    <span class="page-badge">15</span>
+    <div><h2>Admin — Evaluasi Model AI</h2><div class="sub">Metrik pelatihan, contoh prediksi benar &amp; meleset, koefisien model.</div></div>
+    <div class="roles"><span class="tag dark">Admin</span><span class="tag green">Fitur AI</span></div>
+  </div>
+  <div class="shot-frame contain"><img src="assets/16-admin-evaluasi.png" style="height:91mm" alt="Evaluasi model"></div>
+  <div class="cap"><b>Gambar 15.1</b> — <span class="code">/admin/evaluasi</span>: MAE Rp 202.259, MAPE 2,48%, RMSE Rp 307.413, R² 0,9950, informasi dataset, contoh prediksi benar &amp; meleset (termasuk kondisi kamera), tabel koefisien, dan perintah pelatihan ulang.</div>
+  <div class="grid3">
+    <div class="card green"><h4>Contoh prediksi benar</h4><p class="tiny" style="color:#1d1d1f">iPhone 17 Pro · aktual Rp 13.423.122 vs prediksi Rp 13.424.559 → selisih <b>0,01%</b>. Error kecil menunjukkan model konsisten pada kondisi umum.</p></div>
+    <div class="card amber"><h4>Contoh prediksi meleset</h4><p class="tiny" style="color:#1d1d1f">Contoh dengan error terbesar ditampilkan terbuka (mis. kombinasi usia/kondisi ekstrem) sebagai bahan evaluasi dan perbaikan data — bukan disembunyikan.</p></div>
+    <div class="card blue"><h4>Reproduksi</h4><p class="tiny" style="color:#1d1d1f"><span class="code">python ml/generate_dataset.py</span> → <span class="code">python ml/train_model.py</span> mencetak MAE &amp; MAPE lalu menulis ulang <span class="code">model.json</span> (+ <span class="code">model_embedded.py</span>).</p></div>
+  </div>
+  <div class="note-grid" style="margin-top:2.2mm">
+    <div class="note"><h4>Fungsi halaman</h4><p>Memenuhi DB-03 dan ES-07: menampilkan metrik evaluasi model (MAE, MAPE, RMSE, R²) pada data uji, informasi dataset dummy 500 baris (80/20 latih–uji, seed 42), daftar 8 fitur beserta koefisien dan intercept, serta contoh prediksi benar/meleset yang dihasilkan saat pelatihan.</p></div>
+    <div class="note"><h4>Role &amp; kaitan masalah bisnis</h4><p>Hanya admin. Halaman ini menjadi bukti akuntabilitas model AI: toko dapat memantau apakah estimasi masih akurat (MAPE ≤ 10%), memahami faktor dominan (usia, layar, bodi, kamera, baterai), dan melatih ulang saat harga pasar berubah — mendukung keputusan harga yang konsisten dan dapat dipertanggungjawabkan.</p></div>
+  </div>
+  <div class="pf"><span>Apple Trade-In Estimator · Bagian 2 — Aplikasi</span><span><b>15</b> / 15</span></div>
+</div>
+
+<!-- ================= LAMPIRAN A1 : LOG CODING AGENT ================= -->
+<div class="page appendix">
+  <div class="ph"><span><b>Lampiran</b> · Tidak dihitung dalam 15 halaman</span><span>Lampiran A-1</span></div>
+  <div class="sec-head"><span class="sec-num">A</span><h2>Log Penggunaan Coding Agent</h2></div>
+  <p class="small">Seluruh pengerjaan dilakukan dalam satu sesi OpenCode (23 Desember 2026). Log berikut merangkum aktivitas utama, tools, serta verifikasi yang dilakukan.</p>
+  <table class="log-table">
+    <thead><tr><th style="width:4%">#</th><th style="width:13%">Waktu</th><th style="width:33%">Aktivitas / prompt ringkas</th><th style="width:17%">Tools</th><th>Hasil &amp; verifikasi</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>13.5x</td><td>Instalasi &amp; pembaruan skill <span class="code">ui-ux-pro-max</span> dari GitHub (92 file)</td><td>Shell Git, Python, browser</td><td>Skill terpasang; <span class="code">search.py --design-system</span> berjalan</td></tr>
+      <tr><td>2</td><td>14.0x</td><td>“lakukan screening terhadap prd berikut lalu buatkan saya sistem sesuai arahan prd … referensi apple.com”</td><td>Pembaca PDF, skill UX, write/edit, shell</td><td>Dokumen <span class="code">SCREENING_PRD.md</span> (32 keputusan, traceability); aplikasi Flask lengkap; 43 tes lulus</td></tr>
+      <tr><td>3</td><td>14.1x</td><td>“preview di lokal” &amp; verifikasi browser (desktop/mobile 390px)</td><td>Shell server, Playwright, Lighthouse</td><td>Preview :5000; Lighthouse 100/100/100; bug seed <span class="code">admin</span> diperbaiki + tes seed</td></tr>
+      <tr><td>4</td><td>14.2x–14.4x</td><td>“cari informasi harga pasaran baru &amp; bekas … sesuaikan dengan isi website dan estimasi … klasifikasi sesuai data sesungguhnya”</td><td>Web fetch/API data harga, Python kurasi, shell</td><td>Katalog 103 varian (73 iPhone, 16 iPad, 14 MacBook), harga bekas/baru; model dilatih ulang (MAPE 2,35%); 45 tes lulus</td></tr>
+      <tr><td>5</td><td>14.4x–15.0x</td><td>“jangan isi tulisan acuan data, anggap saja semua data diambil dari website resmi apple store”</td><td>Edit massal, grep</td><td>Seluruh teks UI/docs diganti “Apple Store”; 0 sisa istilah lama; tes lulus</td></tr>
+      <tr><td>6</td><td>15.0x–15.1x</td><td>“tambahkan pilihan hanya kotak saja atau hanya charger saja” &amp; “tambahkan pilihan kondisi lensa kamera iPhone”</td><td>Edit DB/validasi/model/UI, retrain</td><td>Kelengkapan 4 opsi (skor 1/0,5/0,65/0) &amp; kamera 0–3 khusus iPhone; migrasi DB; model akhir MAPE 2,48%, MAE Rp 202.259</td></tr>
+      <tr><td>7</td><td>15.1x–15.3x</td><td>“jadikan bagian ini sidebar saat klik logo apple … hapus menu estimasi” &amp; logo Apple “Dashboard” di login admin</td><td>Edit template/CSS/JS, Playwright</td><td>Sidebar kanan dengan overlay/ESC/focus-trap; menu Beranda, Cara Kerja, Lacak Status, Login, Admin; tes lulus</td></tr>
+      <tr><td>8</td><td>15.3x–15.5x</td><td>“pastikan kode benar-benar bisa disalin … notifikasi pop up di bagian atas”</td><td>Debug Playwright, edit JS/CSS</td><td>Bug early-return <span class="code">app.js</span> diperbaiki; clipboard terverifikasi; toast hijau atas &amp; tombol “Tersalin”</td></tr>
+      <tr><td>9</td><td>15.5x–16.0x</td><td>“kode pengajuan bervariasi …”, “login pelanggan nama/email/telepon &amp; riwayat”, “hapus contoh nama asli”</td><td>Edit DB/routes/template, tes</td><td>Kode acak <span class="code">TI-YYYY-XXXX</span>; tabel <span class="code">customers</span>; halaman <span class="code">/akun</span> riwayat; sidebar Login/Pengajuan Saya; placeholder nama dihapus</td></tr>
+      <tr><td>10</td><td>16.0x–16.5x</td><td>“halaman lacak … langsung muncul tanpa menggulir”, “perbaiki biar di tengah”</td><td>Edit JS/CSS, Playwright</td><td>Auto-scroll/focus hasil di mobile; form terpusat saat tanpa hasil; 57 tes lulus</td></tr>
+      <tr><td>11</td><td>17.0x–19.9x</td><td>“hubungkan ke repo GitHub, .gitignore node_modules/.env, commit Initial commit, push main” + perbaikan deploy Vercel</td><td>Git, GitHub, GCM login, edit <span class="code">vercel.json</span>/<span class="code">api/index.py</span></td><td>Repo ter-push (commit awal <span class="code">b03227d</span>); error <span class="code">FLASK_ENTRYPOINT_NOT_FOUND</span>, CSRF 400, FK 500, dan data tidak realtime diperbaiki (commit <span class="code">627956b</span>, <span class="code">12cfd74</span>, <span class="code">dae906d</span>); 60 tes lulus</td></tr>
+      <tr><td>12</td><td>20.1x</td><td>“bikinin aku laporan dengan syarat ketentuan seperti di gambar …”</td><td>Playwright screenshots, HTML→PDF, pypdf</td><td>Laporan 15 halaman (5 laporan + 10 screenshot) + lampiran log, tabel pengujian, daftar pustaka</td></tr>
+    </tbody>
+  </table>
+  <div class="callout" style="margin-top:2mm">
+    <b>Pola kolaborasi:</b> setiap permintaan pengguna diterjemahkan menjadi perubahan kode + tes otomatis + verifikasi browser/Playwright. Saat error muncul di produksi (Vercel), agen menelusuri penyebab (log build/error, simulasi serverless), menulis perbaikan, menambah tes regresi, lalu melakukan commit dan push ke repository.
+  </div>
+  <div class="pf"><span>Apple Trade-In Estimator · Lampiran</span><span>Lampiran A-1</span></div>
+</div>
+
+<!-- ================= LAMPIRAN A2 : TABEL PENGUJIAN FUNGSIONAL ================= -->
+<div class="page appendix tight">
+  <div class="ph"><span><b>Lampiran</b> · Tidak dihitung dalam 15 halaman</span><span>Lampiran A-2</span></div>
+  <div class="sec-head"><span class="sec-num">B</span><h2>Tabel Pengujian Fungsional</h2></div>
+  <p class="small">Pengujian otomatis dijalankan dengan <span class="code">python -m pytest tests -q</span>. Hasil akhir: <b>60 tes lulus</b>. Tabel berikut memetakan kriteria penerimaan PRD dan fitur tambahan ke tes/bukti.</p>
+  <table class="test-table">
+    <thead><tr><th style="width:8%">ID</th><th style="width:40%">Skenario / yang diuji</th><th style="width:12%" class="c">Hasil</th><th>Bukti (tes / verifikasi)</th></tr></thead>
+    <tbody>
+      <tr><td>AC-01</td><td>Model aktif + kondisi lengkap → estimasi, rentang, faktor tampil ≤ 2 detik</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_ac01_estimasi_tampil_dengan_rentang_dan_faktor_di_bawah_2_detik</span></td></tr>
+      <tr><td>AC-02</td><td>Battery health 120 → ditolak, kolom ditandai</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_ac02_battery_health_120_ditolak_dan_kolom_ditandai</span>; batas lain di <span class="code">test_br02_...</span></td></tr>
+      <tr><td>AC-03</td><td>Perangkat tua/kondisi buruk → estimasi tidak negatif &amp; tidak melebihi harga pasar bekas</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_ac03_perangkat_tua_kondisi_buruk_...</span>; <span class="code">test_es04_estimasi_selalu_dibatasi</span></td></tr>
+      <tr><td>AC-04</td><td>Pengajuan valid → kode <span class="code">TI-</span> acak &amp; status Diajukan</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_ac04_pengajuan_menghasilkan_kode_ti_...</span>; <span class="code">test_kode_pengajuan_bervariasi_dan_unik_...</span></td></tr>
+      <tr><td>AC-05</td><td>Lacak: kode benar + kontak salah → ditolak, pesan generik, tanpa bocor data</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_ac05_pelacakan_kode_benar_kontak_salah_ditolak_...</span>; <span class="code">test_sec04_...</span> (rate limit)</td></tr>
+      <tr><td>AC-06</td><td>Belum login membuka halaman admin → diarahkan ke login</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_ac06_admin_wajib_login</span>; <span class="code">test_admin_login_salah_dan_benar</span></td></tr>
+      <tr><td>AC-07</td><td>Status Diperiksa + harga akhir beda 15% tanpa alasan → ditolak; dengan alasan → tersimpan</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_ac07_selisih_15_persen_tanpa_alasan_ditolak</span></td></tr>
+      <tr><td>AC-08</td><td>Transisi tidak valid (Selesai → Diajukan) ditolak; log status tercatat</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_ac08_transisi_tidak_valid_ditolak_dan_riwayat_tercatat</span></td></tr>
+      <tr><td>AC-09</td><td>Status Diperiksa → pelanggan tidak dapat membatalkan</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_ac09_pg05_pelanggan_hanya_bisa_batal_sebelum_diperiksa</span></td></tr>
+      <tr><td>AC-10</td><td>Model dinonaktifkan → tidak tampil di API; pengajuan lama utuh</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_ac10_model_dinonaktifkan_...</span></td></tr>
+      <tr><td>AC-11</td><td>Harga pasar bekas diubah → estimasi pengajuan lama tidak berubah</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_ac11_ubah_harga_pasar_bekas_...</span></td></tr>
+      <tr><td>AC-12</td><td>Dashboard MAE/MAPE sesuai hitungan manual dari pengajuan Selesai</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_ac12_db02_mae_dan_mape_dashboard_...</span>; <span class="code">test_db01_...</span></td></tr>
+      <tr><td>ES-06</td><td>Pelatihan ulang model menghasilkan <span class="code">model.json</span>, MAE &amp; MAPE tercetak</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_es06_pelatihan_ulang_...</span>; <span class="code">test_dataset_dummy_500_baris_deterministik</span></td></tr>
+      <tr><td>ES-07/DB-03</td><td>Halaman evaluasi menampilkan metrik, contoh prediksi, koefisien</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_db03_es07_halaman_evaluasi_model</span></td></tr>
+      <tr><td>BR-12</td><td>Semua waktu disimpan/ditampilkan WITA (UTC+8)</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_br12_semua_waktu_wita</span></td></tr>
+      <tr><td>PG-04</td><td>Klik ganda / kirim ulang → hanya satu pengajuan (idempotensi)</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_pg04_klik_ganda_tidak_membuat_pengajuan_ganda</span></td></tr>
+      <tr><td>KM-01</td><td>Kondisi lensa kamera: wajib iPhone (0–3), diabaikan iPad/MacBook, menurunkan estimasi</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_kondisi_lensa_kamera_khusus_iphone</span>; <span class="code">test_model.py</span></td></tr>
+      <tr><td>KL-01</td><td>Kelengkapan 4 opsi: Lengkap &gt; Hanya charger &gt; Hanya kotak &gt; Tidak lengkap</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_kelengkapan_empat_pilihan_dan_pengaruhnya</span></td></tr>
+      <tr><td>PL-01</td><td>Login pelanggan menyimpan nama/email/telepon; email sama memperbarui akun &amp; memuat riwayat</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_login_pelanggan_menyimpan_dan_memperbarui_data</span>; <span class="code">test_akun_menyimpan_history_...</span></td></tr>
+      <tr><td>PL-02</td><td>Pelanggan lain tidak dapat melihat riwayat akun orang lain; pengajuan lama dengan email sama ditautkan</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_akun_hanya_menampilkan_pengajuan_milik_sendiri_...</span></td></tr>
+      <tr><td>SK-01</td><td>Salin kode menyalin kode ke clipboard &amp; toast hijau tampil di atas</td><td class="c"><span class="tag green">Lulus</span></td><td>Uji Playwright (clipboard identik + toast top 64px); 0 error console</td></tr>
+      <tr><td>VN-01</td><td>Vercel: entrypoint Flask dikenali, sesi/CSRF admin lintas instance, pengajuan cold start tidak 500</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_secret_key_stabil_antar_instance_serverless_csrf_admin</span>; <span class="code">test_pengajuan_tetap_berhasil_saat_instance_serverless_baru</span>; simulasi <span class="code">VERCEL=1</span></td></tr>
+      <tr><td>VK-01</td><td>Data pelanggan instance A langsung tampil di admin instance B (KV/Upstash Redis)</td><td class="c"><span class="tag green">Lulus</span></td><td><span class="code">test_penyimpanan_bersama_antar_instance_serverless_realtime</span></td></tr>
+    </tbody>
+  </table>
+  <div class="grid2" style="margin-top:1.6mm">
+    <div class="card green"><h4>Ringkasan hasil</h4><p class="small" style="margin:0">Total <b>60 tes otomatis lulus</b> (0 gagal): <span class="code">tests/test_acceptance.py</span> dan <span class="code">tests/test_model.py</span>. Uji browser Playwright &amp; Lighthouse (Accessibility/Best Practices/SEO 100) turut dilakukan untuk alur utama.</p></div>
+    <div class="card"><h4>Lingkungan uji</h4><p class="small" style="margin:0">Windows, Python 3.12.10, Flask 3.x, scikit-learn, pytest; Chromium Playwright untuk uji UI; simulasi env <span class="code">VERCEL=1</span> + KV tiruan untuk sinkronisasi serverless. Data uji seluruhnya dummy.</p></div>
+  </div>
+  <div class="pf"><span>Apple Trade-In Estimator · Lampiran</span><span>Lampiran A-2</span></div>
+</div>
+
+<!-- ================= LAMPIRAN A3 : DAFTAR PUSTAKA ================= -->
+<div class="page appendix">
+  <div class="ph"><span><b>Lampiran</b> · Tidak dihitung dalam 15 halaman</span><span>Lampiran A-3</span></div>
+  <div class="sec-head"><span class="sec-num">C</span><h2>Daftar Pustaka</h2></div>
+  <ol class="biblio">
+    <li>Prabandari, M. D. A. (2026). <i>Dokumen Kebutuhan Produk (PRD) Apple Trade-In Estimator v1.0</i>. Proyek UAS AI dalam Bisnis, 23 Desember 2026.</li>
+    <li>Apple Inc. (2026). <i>Apple Trade In</i>. Diakses 23 Desember 2026 dari https://www.apple.com/</li>
+    <li>Apple Inc. (2026). <i>Apple Store — iPhone, iPad, Mac</i>. Diakses 23 Desember 2026 dari https://www.apple.com/</li>
+    <li>Pallets Projects. (2026). <i>Flask Documentation</i>. Diakses dari https://flask.palletsprojects.com/</li>
+    <li>Python Software Foundation. (2026). <i>sqlite3 — DB-API 2.0 interface for SQLite databases</i>. Diakses dari https://docs.python.org/3/library/sqlite3.html</li>
+    <li>Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python. <i>Journal of Machine Learning Research, 12</i>, 2825–2830. https://scikit-learn.org/</li>
+    <li>Vercel Inc. (2026). <i>Vercel Documentation — Python Runtime, Serverless Functions, Storage</i>. Diakses dari https://vercel.com/docs</li>
+    <li>Upstash. (2026). <i>Upstash Redis REST API Documentation</i>. Diakses dari https://upstash.com/docs/redis/features/restapi</li>
+    <li>MDN Web Docs. (2026). <i>Web Accessibility, ARIA, Clipboard API, prefers-reduced-motion</i>. Diakses dari https://developer.mozilla.org/</li>
+    <li>Dokumentasi internal proyek: <span class="code">README.md</span>, <span class="code">docs/SCREENING_PRD.md</span>, <span class="code">docs/SUMBER_DATA_HARGA.md</span>, <span class="code">design-system/apple-trade-in-estimator/</span>, dan kode sumber pada repositori https://github.com/Devianayundaa18/DevianAyunda-TradeIn-0028</li>
+  </ol>
+  <div class="divider"></div>
+  <div class="card blue">
+    <h4>Catatan penggunaan laporan</h4>
+    <p class="small" style="margin:0">Laporan terdiri atas <b>15 halaman</b> yang dihitung: <b>Bagian 1 — Laporan</b> (halaman 1–5: Pendahuluan; Analisis dan Kebutuhan; Perancangan; Implementasi dengan Coding Agent; Dampak Bisnis dan Kesimpulan) dan <b>Bagian 2 — Aplikasi</b> (halaman 6–15: screenshot setiap halaman aplikasi sesuai alur pengguna beserta penjelasan fungsi, role, cara penggunaan, dan kaitannya dengan masalah bisnis, termasuk fitur AI Opsi A dengan contoh input/output). <b>Lampiran</b> (log penggunaan coding agent, tabel pengujian fungsional, daftar pustaka) berada di luar 15 halaman.</p>
+  </div>
+  <div class="pf"><span>Apple Trade-In Estimator · Lampiran</span><span>Lampiran A-3</span></div>
+</div>
+
+</body>
+</html>
