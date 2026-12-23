@@ -21,7 +21,7 @@ lalu dipetakan ke sistem yang dibangun.
 | Cakupan | Rilis inti sesuai PRD: estimasi, pengajuan, kode & pelacakan, login admin, harga akhir + alasan, status & riwayat, kelola perangkat, dashboard, evaluasi model |
 | Di luar cakupan | Akun pelanggan, unggah foto, pembayaran/pencairan, notifikasi email/WhatsApp, integrasi Apple/stok, nomor seri, model non-linear, data nyata |
 | Teknologi | Flask (Python 3.12) + SQLite + HTML/CSS/JS tanpa framework frontend dan tanpa build step, tanpa layanan eksternal saat runtime |
-| Hasil pengujian | **57 tes otomatis lulus** (`pytest`), termasuk seluruh AC-01 s.d. AC-12 |
+| Hasil pengujian | **60 tes otomatis lulus** (`pytest`), termasuk seluruh AC-01 s.d. AC-12 |
 | Akurasi model | MAE uji **Rp 202.259**, MAPE uji **2,48%** (target usulan ≤ 10%), RMSE Rp 307.413, R² 0,9950, pembagian 400/100 |
 | Katalog produk | **103 varian** nyata (73 iPhone, 16 iPad, 14 MacBook; 100 aktif, 3 nonaktif) dalam **46 keluarga model aktif**, harga pasar Apple Store 23 Des 2026 |
 
@@ -311,6 +311,14 @@ dan klasifikasinya sesuai data sesungguhnya.
     Di lingkungan Vercel, data runtime (SQLite/secret) otomatis memakai `/tmp/tradein-instance`,
     cookie sesi `Secure`, dan `ml/model_embedded.py` menjadi fallback bila `ml/model.json` tidak
     ter-bundle. `.vercelignore` mengecualikan tests/docs/design-system dari bundel.
+
+14. **Sinkronisasi data realtime lintas instance serverless** — `app/shared_store.py` menyimpan
+    berkas SQLite (base64) ke Redis/KV (env `KV_REST_API_URL`/`KV_REST_API_TOKEN` atau
+    `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`); sebelum tiap request DB ditarik dari KV dan
+    setelah request diunggah kembali (journal SQLite `DELETE` agar satu berkas konsisten). Tanpa KV,
+    aplikasi jatuh ke `/tmp` lokal (tidak realtime antar instance). Diuji dengan dua instance berbeda
+    + KV tiruan (`test_penyimpanan_bersama_antar_instance_serverless_realtime`) dan
+    `test_secret_key_stabil_antar_instance_serverless_csrf_admin`.
 
 **Detail lengkap:** lihat `docs/SUMBER_DATA_HARGA.md` (metode kurasi, aturan prioritas varian
 kanonik, anomali harga sumber, dan tabel 103 varian).

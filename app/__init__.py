@@ -6,7 +6,7 @@ import secrets
 from datetime import timedelta
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, current_app, g, jsonify, render_template, request
 
 from ml.catalog import (
     KELENGKAPAN,
@@ -17,7 +17,7 @@ from ml.catalog import (
     TANGGAL_DATA,
 )
 
-from . import db
+from . import db, shared_store
 from .estimator import ModelStore
 from .ratelimit import RateLimiter
 from .timeutil import format_wita, to_datetime_local
@@ -125,6 +125,13 @@ def create_app(config: dict | None = None) -> Flask:
         TANGGAL_DATA=TANGGAL_DATA,
     )
 
+    # Penyimpanan bersama opsional (Vercel KV / Upstash Redis): tarik database
+    # terbaru sebelum inisialisasi/seed agar semua instance melihat data yang sama.
+    use_shared = shared_store.enabled()
+    db_path = Path(app.config["DATABASE"])
+    if use_shared:
+        shared_store.pull_db(db_path)
+
     with app.app_context():
         db.init_db()
         if app.config.get("SEED_CATALOG", True):
@@ -133,6 +140,37 @@ def create_app(config: dict | None = None) -> Flask:
             from .seed import seed_demo_tradeins
 
             seed_demo_tradeins()
+
+    if use_shared:
+        shared_store.push_db(db_path)
+
+        @app.before_request
+        def _shared_pull_latest():
+            """Setiap request memakai data terbaru dari penyimpanan bersama."""
+            if request.path.startswith("/static/"):
+                return None
+            shared_store.acquire_request_lock()
+            g._shared_active = True
+            shared_store.pull_db(Path(current_app.config["DATABASE"]))
+            return None
+
+        def _shared_push_latest(_exc=None):
+            """Unggah perubahan ke penyimpanan bersama setelah koneksi DB ditutup."""
+            if not g.get("_shared_active"):
+                return
+            shared_store.push_db(Path(current_app.config["DATABASE"]))
+
+        def _shared_release(_exc=None):
+            if g.get("_shared_active"):
+                shared_store.release_request_lock()
+
+        # Flask menjalankan teardown secara terbalik dari urutan pendaftaran.
+        # Daftar: release-lock, push, lalu db.close_db (di bawah) sehingga urutan
+        # eksekusi: tutup koneksi DB -> unggah ke KV -> lepas lock.
+        app.teardown_appcontext(_shared_release)
+        app.teardown_appcontext(_shared_push_latest)
+
+    app.teardown_appcontext(db.close_db)
 
     from .routes_admin import bp as admin_bp
     from .routes_api import bp as api_bp

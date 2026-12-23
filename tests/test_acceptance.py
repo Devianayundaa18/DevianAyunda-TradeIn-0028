@@ -181,6 +181,59 @@ def test_akun_hanya_menampilkan_pengajuan_milik_sendiri_dan_menautkan_kontak_lam
     assert lama["kode"] not in html
 
 
+def test_penyimpanan_bersama_antar_instance_serverless_realtime(tmp_path, monkeypatch):
+    """Data pelanggan di instance A langsung terlihat admin di instance B (Vercel KV/Upstash)."""
+    from app import create_app as _create, shared_store
+
+    store = {"value": None}
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("SECRET_KEY", "shared-test-secret")
+    monkeypatch.setenv("KV_REST_API_URL", "https://kv.contoh.test")
+    monkeypatch.setenv("KV_REST_API_TOKEN", "token-uji")
+    monkeypatch.setattr(shared_store, "_kv_get_value", lambda: store["value"])
+
+    def fake_set(value):
+        store["value"] = value
+
+    monkeypatch.setattr(shared_store, "_kv_set_value", fake_set)
+
+    base_cfg = {
+        "TESTING": True,
+        "MODEL_PATH": str(ROOT / "ml" / "model.json"),
+        "SEED_DEMO": True,
+        "SEED_CATALOG": True,
+    }
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "instance-a"))
+    app1 = _create(dict(base_cfg))
+    assert store["value"] is not None  # database awal (seed) tersimpan di KV
+
+    monkeypatch.setenv("DATA_DIR", str(tmp_path / "instance-b"))
+    app2 = _create(dict(base_cfg))  # cold start instance kedua mengambil DB dari KV
+
+    # Pelanggan login & mengajukan di instance A.
+    c1 = app1.test_client()
+    login_customer(c1, nama="Realtime User", email="realtime@contoh.test", telepon="081234560888")
+    r = c1.post("/api/tradeins", json=submission_payload(app1, nama_pelanggan="Realtime User", kontak="realtime@contoh.test"))
+    assert r.status_code == 201
+    kode = r.get_json()["kode"]
+
+    # Admin login di instance B dan langsung melihat pengajuan dari instance A.
+    c2 = app2.test_client()
+    html = c2.get("/admin/login").get_data(as_text=True)
+    r = c2.post("/admin/login", data={"csrf_token": csrf_from(html), "email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
+    assert r.status_code == 302
+    listing = c2.get("/admin/pengajuan").get_data(as_text=True)
+    assert kode in listing and "Realtime User" in listing
+    detail = c2.get(f"/admin/pengajuan/{kode}")
+    assert detail.status_code == 200 and "Realtime User" in detail.get_data(as_text=True)
+
+    # Pelanggan login di instance B tetap melihat akun & riwayat yang sama.
+    c3 = app2.test_client()
+    r = c3.post("/login", data={"nama": "Realtime User", "email": "realtime@contoh.test", "telepon": "081234560888", "next": "/akun"})
+    assert r.status_code == 302
+    assert kode in c3.get("/akun").get_data(as_text=True)
+
+
 def test_pengajuan_tetap_berhasil_saat_instance_serverless_baru(app, client):
     """Cold start Vercel: cookie sesi pelanggan ada, tetapi tabel customers instance baru kosong."""
     login_customer(client, nama="Serverless User", email="serverless@contoh.test", telepon="081234560777")
