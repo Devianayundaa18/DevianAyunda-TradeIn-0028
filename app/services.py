@@ -56,6 +56,7 @@ def create_tradein(conn: sqlite3.Connection, *, model_row, kondisi: dict, sub: d
                 kondisi_bodi, kondisi_kamera, battery_health, kelengkapan, estimasi, status,
                 nama_pelanggan, kontak, jadwal, dibuat_pada, idempotency_key, customer_id
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'diajukan', ?, ?, ?, ?, ?, ?)
+            RETURNING id
             """,
             (
                 kode,
@@ -81,7 +82,7 @@ def create_tradein(conn: sqlite3.Connection, *, model_row, kondisi: dict, sub: d
                 customer_id,
             ),
         )
-        tradein_id = cur.lastrowid
+        tradein_id = cur.fetchone()[0]
         log_status(conn, tradein_id, None, "diajukan", oleh, waktu, "Pengajuan dibuat.")
         conn.execute("COMMIT")
     except sqlite3.IntegrityError:

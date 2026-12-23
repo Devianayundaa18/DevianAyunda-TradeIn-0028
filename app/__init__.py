@@ -30,8 +30,8 @@ def _on_vercel() -> bool:
 
 
 def _serverless_storage_warning() -> bool:
-    """True bila berjalan di Vercel tanpa penyimpanan bersama (KV/Upstash)."""
-    return _on_vercel() and not shared_store.enabled()
+    """True bila berjalan di Vercel tanpa database bersama (Neon Postgres maupun KV/Upstash)."""
+    return _on_vercel() and not shared_store.enabled() and not db.resolve_database_url()
 
 
 def _instance_dir() -> Path:
@@ -93,9 +93,14 @@ def create_app(config: dict | None = None) -> Flask:
     app = Flask(__name__, instance_path=str(instance_dir))
     instance_dir.mkdir(parents=True, exist_ok=True)
 
+    env_db_url = db.resolve_database_url()
     app.config.update(
         SECRET_KEY=_secret_key(instance_dir),
+        # Postgres (Neon) dipakai otomatis bila env DATABASE_URL/POSTGRES_URL tersedia;
+        # jika tidak, fallback ke SQLite lokal.
         DATABASE=str(instance_dir / "tradein.sqlite"),
+        DATABASE_URL=env_db_url,
+        IS_POSTGRES=bool(env_db_url),
         MODEL_PATH=str(BASE_DIR / "ml" / "model.json"),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
@@ -112,6 +117,11 @@ def create_app(config: dict | None = None) -> Flask:
     )
     if config:
         app.config.update(config)
+    if config and "DATABASE" in config and "DATABASE_URL" not in config:
+        app.config["IS_POSTGRES"] = False  # pengujian/lokal eksplisit memakai SQLite
+    elif app.config.get("DATABASE_URL"):
+        app.config["IS_POSTGRES"] = True
+        app.config["DATABASE"] = app.config["DATABASE_URL"]
     app.json.ensure_ascii = False
 
     app.extensions["model_store"] = ModelStore(app.config["MODEL_PATH"])
@@ -135,21 +145,34 @@ def create_app(config: dict | None = None) -> Flask:
         serverless_storage_warning=_serverless_storage_warning,
     )
 
-    # Penyimpanan bersama opsional (Vercel KV / Upstash Redis): tarik database
-    # terbaru sebelum inisialisasi/seed agar semua instance melihat data yang sama.
-    use_shared = shared_store.enabled()
-    db_path = Path(app.config["DATABASE"])
+    # Penyimpanan bersama opsional (Vercel KV / Upstash Redis) khusus backend SQLite:
+    # bila Postgres (Neon) aktif, database sudah menjadi sumber data bersama.
+    use_shared = shared_store.enabled() and not app.config.get("IS_POSTGRES")
+    db_path = Path(app.config["DATABASE"]) if not app.config.get("IS_POSTGRES") else None
     if use_shared:
         shared_store.pull_db(db_path)
 
-    with app.app_context():
-        db.init_db()
-        if app.config.get("SEED_CATALOG", True):
-            db.seed_catalog_and_admin()
-        if app.config.get("SEED_DEMO", True):
-            from .seed import seed_demo_tradeins
+    # Di PostgreSQL (Neon), serialkan inisialisasi/seed antar cold start paralel
+    # memakai advisory lock agar katalog/demo tidak ter-seed ganda.
+    init_lock_conn = None
+    if app.config.get("IS_POSTGRES"):
+        init_lock_conn = db.connect_pg(app.config["DATABASE_URL"])
+        init_lock_conn.execute("SELECT pg_advisory_lock(?)", (734001,))
+    try:
+        with app.app_context():
+            db.init_db()
+            if app.config.get("SEED_CATALOG", True):
+                db.seed_catalog_and_admin()
+            if app.config.get("SEED_DEMO", True):
+                from .seed import seed_demo_tradeins
 
-            seed_demo_tradeins()
+                seed_demo_tradeins()
+    finally:
+        if init_lock_conn is not None:
+            try:
+                init_lock_conn.execute("SELECT pg_advisory_unlock(?)", (734001,))
+            finally:
+                init_lock_conn.close()
 
     if use_shared:
         shared_store.push_db(db_path)
@@ -214,9 +237,10 @@ def create_app(config: dict | None = None) -> Flask:
         if request.path.startswith("/admin/pengajuan/") and _serverless_storage_warning():
             return render_template(
                 "error.html", kode=404, judul="Pengajuan tidak ditemukan di instance ini",
-                pesan="Data pelanggan tersimpan di instance serverless lain karena penyimpanan bersama "
-                      "(Vercel KV / Upstash Redis) belum terhubung ke project ini. Hubungkan Storage "
-                      "Redis/KV di Vercel, lalu redeploy agar data pelanggan dan admin realtime.",
+                pesan="Data pelanggan tersimpan di instance serverless lain karena database bersama "
+                      "(Neon Postgres dengan env DATABASE_URL/POSTGRES_URL, atau Vercel KV / Upstash Redis) "
+                      "belum terhubung ke project ini. Hubungkan Storage Neon/KV di Vercel, lalu redeploy "
+                      "agar data pelanggan dan admin realtime.",
             ), 404
         return render_template("error.html", kode=404, judul="Halaman tidak ditemukan",
                                pesan="Alamat yang Anda buka tidak tersedia atau sudah dipindahkan."), 404

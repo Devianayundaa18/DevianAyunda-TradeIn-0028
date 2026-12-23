@@ -125,10 +125,11 @@ def login():
         flash(f"Selamat datang kembali, {nama}. Data akun dan riwayat pengajuan Anda tersimpan.", "success")
     else:
         cur = conn.execute(
-            "INSERT INTO customers (nama, email, telepon, dibuat_pada, terakhir_masuk) VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO customers (nama, email, telepon, dibuat_pada, terakhir_masuk) "
+            "VALUES (?, ?, ?, ?, ?) RETURNING id",
             (nama, email, telepon, waktu, waktu),
         )
-        customer_id = cur.lastrowid
+        customer_id = cur.fetchone()[0]
         flash(f"Akun pelanggan tersimpan. Selamat datang, {nama}.", "success")
 
     session.permanent = True
@@ -173,10 +174,11 @@ def akun():
     if lokal is None:
         waktu = iso_wita(now_wita())
         cur = conn.execute(
-            "INSERT INTO customers (nama, email, telepon, dibuat_pada, terakhir_masuk) VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO customers (nama, email, telepon, dibuat_pada, terakhir_masuk) "
+            "VALUES (?, ?, ?, ?, ?) RETURNING id",
             (customer["nama"], customer["email"], customer["telepon"], waktu, waktu),
         )
-        local_id = cur.lastrowid
+        local_id = cur.fetchone()[0]
     else:
         local_id = lokal["id"]
     if session.get("customer_id") != local_id:

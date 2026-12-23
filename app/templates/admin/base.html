@@ -63,12 +63,12 @@
     {% endwith %}
     {% if serverless_storage_warning and serverless_storage_warning() %}
     <div class="alert alert--warning" role="alert" style="margin-bottom:18px">
-      <strong>Penyimpanan bersama belum aktif.</strong>
-      Deployment ini berjalan di Vercel tanpa Vercel KV / Upstash Redis, sehingga data pelanggan dan admin
+      <strong>Database bersama belum aktif.</strong>
+      Deployment ini berjalan di Vercel tanpa Neon Postgres / penyimpanan bersama, sehingga data pelanggan dan admin
       dapat tersimpan di instance serverless berbeda (pengajuan pelanggan tidak muncul / 404 di admin).
-      Hubungkan <em>Storage → Upstash for Redis / KV</em> ke project ini, pastikan env
-      <code>KV_REST_API_URL</code> + <code>KV_REST_API_TOKEN</code> atau
-      <code>UPSTASH_REDIS_REST_URL</code> + <code>UPSTASH_REDIS_REST_TOKEN</code> tersedia, lalu <strong>redeploy</strong>.
+      Hubungkan <em>Storage → Neon</em> (env <code>DATABASE_URL</code> / <code>POSTGRES_URL</code>) atau
+      <em>Upstash for Redis / KV</em> (env <code>KV_REST_API_URL</code> + <code>KV_REST_API_TOKEN</code> /
+      <code>UPSTASH_REDIS_REST_URL</code> + <code>UPSTASH_REDIS_REST_TOKEN</code>) ke project ini, lalu <strong>redeploy</strong>.
     </div>
     {% endif %}
     {% block content %}{% endblock %}

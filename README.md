@@ -180,7 +180,7 @@ estimasi berikutnya memakai model baru tanpa mengubah kode.
 python -m pytest tests -q
 ```
 
-Hasil: **60 tes lulus** (lihat `docs/SCREENING_PRD.md` untuk peta AC → tes).
+Hasil: **62 tes lulus** (termasuk 2 tes integrasi PostgreSQL via `pgserver` bila paket itu terpasang; lihat `docs/SCREENING_PRD.md` untuk peta AC → tes).
 
 - `tests/test_acceptance.py` — AC-01 s.d. AC-12, aturan bisnis BR, keamanan, sesi, CSRF, rate limit,
   dashboard, evaluasi, perangkat.
@@ -285,8 +285,13 @@ Proyek sudah dilengkapi konfigurasi serverless Vercel:
   `ml/catalog*.py`, `ml/model.json`, `ml/model_embedded.py`, dan route semua path ke `api/index.py`.
 - **`api/index.py`** — entrypoint WSGI (`app = create_app()`) yang dikenali Vercel, menggantikan
   deteksi otomatis `run.py` yang memicu error `FLASK_ENTRYPOINT_NOT_FOUND`.
-- **`requirements.txt`** — hanya `Flask` (ringan untuk serverless); scikit-learn/numpy/pytest
+- **`requirements.txt`** — `Flask` + `psycopg[binary]` (driver PostgreSQL untuk Neon); scikit-learn/numpy/pytest
   dipindah ke `requirements-ml.txt` (tidak dibutuhkan saat runtime).
+- **Database Neon (PostgreSQL)** — bila env `DATABASE_URL` / `POSTGRES_URL` / `DATABASE_URL_UNPOOLED`
+  (atau `PGHOST/PGUSER/PGPASSWORD/PGDATABASE`) tersedia dari integrasi **Neon–Vercel**, aplikasi otomatis
+  memakai PostgreSQL (`app/db.py`, wrapper `PgConnection`), membuat 5 tabel (`CREATE TABLE IF NOT EXISTS`),
+  dan mengisi katalog/admin/demo bila kosong. Tanpa env tersebut, aplikasi memakai SQLite (lokal) atau
+  sinkronisasi Redis/KV (fallback serverless).
 - **Penyimpanan serverless** — bila env `VERCEL`/`VERCEL_ENV` terdeteksi, aplikasi otomatis memakai
   `/tmp/tradein-instance` untuk SQLite/secret key (filesystem proyek read-only) dan cookie sesi
   bertanda `Secure`. Database di `/tmp` bersifat sementara (ter-seed ulang saat cold start).
@@ -301,17 +306,19 @@ Deploy (tanpa Build Command/Output Directory, framework preset Flask/Python terd
 
 > **Data realtime pelanggan ↔ admin di Vercel (wajib untuk data konsisten):** setiap instance
 > serverless punya `/tmp` sendiri, sehingga SQLite lokal tidak terlihat oleh instance lain (pengajuan
-> pelanggan bisa 404 di halaman admin). Aplikasi mendukung **penyimpanan bersama** otomatis:
-> 1. Di Vercel → project → **Storage** → **Create Database / Marketplace** → pilih **Upstash for Redis**
->    (atau **Vercel KV**) → **Connect** ke project ini (biarkan nama env default).
-> 2. Env yang otomatis terisi: `KV_REST_API_URL` + `KV_REST_API_TOKEN` **atau**
->    `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`.
-> 3. **Redeploy**. Setiap request kini menarik database SQLite terbaru dari Redis sebelum diproses dan
->    mengunggahnya kembali setelah selesai — pengajuan pelanggan langsung tampil di admin, dan admin
->    melihat data yang sama dari instance mana pun. (Key default `tradein:sqlite:v1`, dapat diubah via
->    `KV_DB_KEY`; batas nilai Redis 1 MB — cukup untuk demo.)
-> Tanpa env tersebut, aplikasi tetap jalan tetapi data hanya tersimpan per instance `/tmp`
-> (tidak realtime antar instance).
+> pelanggan bisa 404 di halaman admin). Aplikasi otomatis memakai database bersama bila env berikut ada:
+> 1. **Neon Postgres (disarankan)** — di Vercel → project → **Storage / Marketplace → Neon** →
+>    Connect database ke project (mis. `neon-coffee-garden`). Biarkan env `DATABASE_URL` /
+>    `POSTGRES_URL` / `DATABASE_URL_UNPOOLED` terisi otomatis, lalu **Redeploy**. Tabel dan data awal
+>    dibuat otomatis saat koneksi pertama (`CREATE TABLE IF NOT EXISTS` + seed katalog/admin/demo).
+>    Semua instance kini membaca/menulis PostgreSQL yang sama → pengajuan pelanggan langsung tampil di
+>    admin dan tidak hilang saat cold start.
+> 2. **Alternatif tanpa Postgres: Vercel KV / Upstash Redis** — env `KV_REST_API_URL` +
+>    `KV_REST_API_TOKEN` atau `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`; SQLite dikirim
+>    base64 ke Redis setiap request (key `tradein:sqlite:v1`, batas nilai 1 MB).
+> Tanpa keduanya, aplikasi tetap jalan tetapi data hanya tersimpan per instance `/tmp`
+> (tidak realtime antar instance). Bila Neon/KV terhubung namun situs belum berubah, pastikan
+> sudah **Redeploy** commit terbaru dan env tersedia untuk environment **Production**.
 
 > **Penting untuk pengajuan di Vercel:** setiap instance serverless memiliki `/tmp` sendiri. Bila
 > pengajuan dikirim ke instance yang baru (cold start), akun pelanggan dari cookie sesi mungkin belum

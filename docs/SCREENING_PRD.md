@@ -320,6 +320,14 @@ dan klasifikasinya sesuai data sesungguhnya.
     + KV tiruan (`test_penyimpanan_bersama_antar_instance_serverless_realtime`) dan
     `test_secret_key_stabil_antar_instance_serverless_csrf_admin`.
 
+15. **Dukungan PostgreSQL Neon** — saat env `DATABASE_URL` / `POSTGRES_URL` / `DATABASE_URL_UNPOOLED`
+    (integrasi Neon–Vercel) tersedia, `app/db.py` otomatis memakai `psycopg` (wrapper `PgConnection`,
+    placeholder `?` → `%s`, `RETURNING id`, tanpa prepared statement agar cocok dengan pooler Neon) dan
+    membuat 5 tabel PostgreSQL; tanpa env tersebut tetap SQLite + KV. Diuji end-to-end dengan server
+    PostgreSQL lokal (`tests/test_postgres_integration.py`: login pelanggan, estimasi, pengajuan,
+    idempotensi, pelacakan, akun, login admin, proses status hingga selesai, dashboard, perangkat,
+    evaluasi). Total **62 tes lulus**.
+
 **Detail lengkap:** lihat `docs/SUMBER_DATA_HARGA.md` (metode kurasi, aturan prioritas varian
 kanonik, anomali harga sumber, dan tabel 103 varian).
 

@@ -191,12 +191,13 @@ def post_tradein():
         else:
             waktu = now_wita()
             cur = conn.execute(
-                "INSERT INTO customers (nama, email, telepon, dibuat_pada, terakhir_masuk) VALUES (?, ?, ?, ?, ?)",
+                "INSERT INTO customers (nama, email, telepon, dibuat_pada, terakhir_masuk) "
+                "VALUES (?, ?, ?, ?, ?) RETURNING id",
                 (session.get("customer_nama") or "Pelanggan", customer_email,
                  session.get("customer_telepon") or "", waktu.isoformat(timespec="seconds"),
                  waktu.isoformat(timespec="seconds")),
             )
-            customer_id = cur.lastrowid
+            customer_id = cur.fetchone()[0]
         if session.get("customer_id") != customer_id:
             session["customer_id"] = customer_id
 

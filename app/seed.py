@@ -1,4 +1,4 @@
-"""Seed pengajuan demo (data pelanggan dummy) agar dashboard dan daftar admin langsung terisi.
+﻿"""Seed pengajuan demo (data pelanggan dummy) agar dashboard dan daftar admin langsung terisi.
 
 Harga model mengikuti katalog harga pasar Apple Store (lihat ml/catalog_data.py).
 """
@@ -8,7 +8,7 @@ from datetime import timedelta
 
 from flask import current_app
 
-from .db import connect
+from .db import connect_app
 from .estimator import ModelUnavailable, estimate
 from .services import change_status, create_tradein, nama_aktor
 from .timeutil import now_wita
@@ -44,7 +44,7 @@ DEMO = [
 def seed_demo_tradeins() -> None:
     if not current_app.config.get("SEED_DEMO", True):
         return
-    conn_admin = connect(current_app.config["DATABASE"])
+    conn_admin = connect_app()
     try:
         count = conn_admin.execute("SELECT COUNT(*) FROM tradeins").fetchone()[0]
         if count > 0:
@@ -59,7 +59,7 @@ def seed_demo_tradeins() -> None:
         return  # Aplikasi tetap jalan tanpa data demo bila model belum ada.
 
     now = now_wita()
-    conn_admin = connect(current_app.config["DATABASE"])
+    conn_admin = connect_app()
     try:
         admin_row = conn_admin.execute("SELECT * FROM admins ORDER BY id LIMIT 1").fetchone()
         admin_name = nama_aktor(admin_row["nama"]) if admin_row else "Admin: Admin Demo Store"
@@ -67,7 +67,7 @@ def seed_demo_tradeins() -> None:
         for idx, spec in enumerate(DEMO):
             (model_nama, varian, usia, layar, bodi, baterai, lengkap,
              nama, kontak, hari_lalu, status_akhir, faktor, alasan, opsi) = spec
-            conn = connect(current_app.config["DATABASE"])
+            conn = connect_app()
             try:
                 model_row = conn.execute(
                     "SELECT * FROM device_models WHERE nama = ? AND varian = ?", (model_nama, varian)
