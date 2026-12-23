@@ -21,7 +21,7 @@ lalu dipetakan ke sistem yang dibangun.
 | Cakupan | Rilis inti sesuai PRD: estimasi, pengajuan, kode & pelacakan, login admin, harga akhir + alasan, status & riwayat, kelola perangkat, dashboard, evaluasi model |
 | Di luar cakupan | Akun pelanggan, unggah foto, pembayaran/pencairan, notifikasi email/WhatsApp, integrasi Apple/stok, nomor seri, model non-linear, data nyata |
 | Teknologi | Flask (Python 3.12) + SQLite + HTML/CSS/JS tanpa framework frontend dan tanpa build step, tanpa layanan eksternal saat runtime |
-| Hasil pengujian | **53 tes otomatis lulus** (`pytest`), termasuk seluruh AC-01 s.d. AC-12 |
+| Hasil pengujian | **57 tes otomatis lulus** (`pytest`), termasuk seluruh AC-01 s.d. AC-12 |
 | Akurasi model | MAE uji **Rp 202.259**, MAPE uji **2,48%** (target usulan ≤ 10%), RMSE Rp 307.413, R² 0,9950, pembagian 400/100 |
 | Katalog produk | **103 varian** nyata (73 iPhone, 16 iPad, 14 MacBook; 100 aktif, 3 nonaktif) dalam **46 keluarga model aktif**, harga pasar Apple Store 23 Des 2026 |
 
