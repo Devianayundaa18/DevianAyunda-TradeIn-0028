@@ -112,11 +112,16 @@ Website estimasi harga tukar tambah perangkat dengan model prediksi harga (regre
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# 2. pasang dependensi
+# 2. pasang dependensi runtime
 pip install -r requirements.txt
 
 # 3. jalankan
 python run.py
+```
+
+Untuk melatih ulang model dan menjalankan tes, pasang juga dependensi ML:
+```powershell
+pip install -r requirements-ml.txt
 ```
 
 Buka **http://127.0.0.1:5000**.
@@ -175,7 +180,7 @@ estimasi berikutnya memakai model baru tanpa mengubah kode.
 python -m pytest tests -q
 ```
 
-Hasil: **53 tes lulus** (lihat `docs/SCREENING_PRD.md` untuk peta AC → tes).
+Hasil: **57 tes lulus** (lihat `docs/SCREENING_PRD.md` untuk peta AC → tes).
 
 - `tests/test_acceptance.py` — AC-01 s.d. AC-12, aturan bisnis BR, keamanan, sesi, CSRF, rate limit,
   dashboard, evaluasi, perangkat.
@@ -188,8 +193,12 @@ Hasil: **53 tes lulus** (lihat `docs/SCREENING_PRD.md` untuk peta AC → tes).
 
 ```
 .
-├── run.py                      # entry point: python run.py
-├── requirements.txt
+├── run.py                      # entry point lokal: python run.py
+├── api/index.py                # entrypoint serverless Vercel (WSGI app)
+├── vercel.json                 # konfigurasi deploy Vercel (@vercel/python)
+├── .vercelignore
+├── requirements.txt            # dependensi runtime (Flask)
+├── requirements-ml.txt         # dependensi pelatihan model & pengujian
 ├── app/
 │   ├── __init__.py             # factory Flask, filter rupiah/waktu, security headers, error handler
 │   ├── db.py                   # skema SQLite 4 tabel, seed katalog & admin, transisi status
@@ -267,7 +276,35 @@ ikon panah tukar kustom.
 | `DATABASE` (config) | `instance/tradein.sqlite` | Lokasi SQLite |
 | `MODEL_PATH` (config) | `ml/model.json` | Berkas koefisien model |
 
-Catatan produksi:
+### Deploy ke Vercel
+
+Proyek sudah dilengkapi konfigurasi serverless Vercel:
+
+- **`vercel.json`** — build `api/index.py` dengan `@vercel/python`, `includeFiles` untuk `app/**`,
+  `ml/catalog*.py`, `ml/model.json`, `ml/model_embedded.py`, dan route semua path ke `api/index.py`.
+- **`api/index.py`** — entrypoint WSGI (`app = create_app()`) yang dikenali Vercel, menggantikan
+  deteksi otomatis `run.py` yang memicu error `FLASK_ENTRYPOINT_NOT_FOUND`.
+- **`requirements.txt`** — hanya `Flask` (ringan untuk serverless); scikit-learn/numpy/pytest
+  dipindah ke `requirements-ml.txt` (tidak dibutuhkan saat runtime).
+- **Penyimpanan serverless** — bila env `VERCEL`/`VERCEL_ENV` terdeteksi, aplikasi otomatis memakai
+  `/tmp/tradein-instance` untuk SQLite/secret key (filesystem proyek read-only) dan cookie sesi
+  bertanda `Secure`. Database di `/tmp` bersifat sementara (ter-seed ulang saat cold start).
+- **Fallback model** — `ml/model_embedded.py` (dihasilkan otomatis oleh `ml/train_model.py`)
+  dipakai bila `ml/model.json` tidak ikut ter-bundle di serverless.
+- **`.vercelignore`** — mengecualikan `tests/`, `docs/`, `design-system/`, `instance/`, dan berkas
+  pelatihan dari bundel deploy.
+
+Langkah deploy: push ke GitHub → Vercel **Add New Project → Import Git Repository** → pilih repo →
+Deploy (tanpa Build Command/Output Directory, framework preset Flask/Python terdeteksi dari
+`vercel.json`). Disarankan menambahkan env `SECRET_KEY` di pengaturan proyek Vercel.
+
+Simulasi lokal lingkungan Vercel:
+```powershell
+$env:VERCEL="1"; $env:DATA_DIR="$env:TEMP\tradein-vercel"
+python -c "import api.index as m; c=m.app.test_client(); print(c.get('/').status_code, c.get('/estimasi').status_code)"
+```
+
+Catatan produksi umum:
 - Jalankan di balik reverse proxy HTTPS (mis. Nginx/Caddy) dan set `COOKIE_SECURE=1` + `SECRET_KEY`.
 - Gunakan server WSGI produksi (mis. `waitress-serve --listen=127.0.0.1:8000 run:app` atau gunicorn)
   alih-alih server pengembangan Flask.

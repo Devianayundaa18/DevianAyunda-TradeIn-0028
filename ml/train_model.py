@@ -181,6 +181,18 @@ def train(dataset_path: Path = DATASET, model_path: Path = MODEL_PATH) -> dict:
     }
 
     model_path.write_text(json.dumps(model_doc, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    # Salinan modul Python untuk fallback deploy serverless (mis. Vercel) bila
+    # ml/model.json tidak ikut ter-bundle. Sumber utama tetap ml/model.json.
+    embedded_path = model_path.parent / "model_embedded.py"
+    embedded_path.write_text(
+        '"""Salinan otomatis ml/model.json sebagai modul Python (fallback deploy serverless).\n\n'
+        'Dihasilkan oleh ml/train_model.py — jangan diedit manual.\n"""\n'
+        "import json\n\n"
+        f"MODEL_JSON = {json.dumps(model_doc, ensure_ascii=False)!r}\n"
+        "MODEL_DOC = json.loads(MODEL_JSON)\n",
+        encoding="utf-8",
+    )
     return model_doc
 
 

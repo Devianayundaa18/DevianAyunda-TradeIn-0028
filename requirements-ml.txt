@@ -1,0 +1,5 @@
+# Dependensi tambahan untuk pelatihan model & pengujian (tidak dibutuhkan saat runtime website)
+-r requirements.txt
+scikit-learn>=1.3
+numpy>=1.26
+pytest>=8.0

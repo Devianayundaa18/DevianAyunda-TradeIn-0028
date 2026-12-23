@@ -50,6 +50,17 @@ class ModelStore:
         try:
             mtime = os.path.getmtime(self.path)
         except OSError as exc:
+            # Fallback khusus deploy serverless (Vercel): pakai salinan modul
+            # Python bila berkas model.json tidak ikut ter-bundle.
+            if os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"):
+                try:
+                    from ml.model_embedded import MODEL_DOC
+
+                    self._validate(MODEL_DOC)
+                    self._doc, self._mtime = MODEL_DOC, None
+                    return self._doc
+                except Exception:
+                    pass
             raise ModelUnavailable("model.json tidak ditemukan") from exc
         if self._doc is None or self._mtime != mtime:
             try:

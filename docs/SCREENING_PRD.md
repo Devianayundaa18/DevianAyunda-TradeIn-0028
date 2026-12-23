@@ -305,6 +305,13 @@ dan klasifikasinya sesuai data sesungguhnya.
     lama dengan kontak email sama otomatis ditautkan (`customer_id` diisi saat login). Pelanggan lain
     tidak dapat melihat riwayat tersebut.
 
+13. **Kesiapan deploy Vercel** — error `FLASK_ENTRYPOINT_NOT_FOUND` diatasi dengan entrypoint
+    eksplisit `api/index.py` (`app = create_app()`) + `vercel.json` (`@vercel/python`), dependensi
+    runtime dipisah ke `requirements.txt` (Flask saja) dan dependensi ML ke `requirements-ml.txt`.
+    Di lingkungan Vercel, data runtime (SQLite/secret) otomatis memakai `/tmp/tradein-instance`,
+    cookie sesi `Secure`, dan `ml/model_embedded.py` menjadi fallback bila `ml/model.json` tidak
+    ter-bundle. `.vercelignore` mengecualikan tests/docs/design-system dari bundel.
+
 **Detail lengkap:** lihat `docs/SUMBER_DATA_HARGA.md` (metode kurasi, aturan prioritas varian
 kanonik, anomali harga sumber, dan tabel 103 varian).
 

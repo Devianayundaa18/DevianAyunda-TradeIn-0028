@@ -360,6 +360,47 @@ def test_ac03_perangkat_tua_kondisi_buruk_tidak_negatif_dan_tidak_melebihi_harga
     assert baru["estimasi"] < base512  # rasio trade-in toko di bawah harga pasar bekas
 
 
+def test_fallback_model_embedded_di_lingkungan_vercel(app, client, tmp_path, monkeypatch):
+    """Di Vercel, bila ml/model.json tidak ikut ter-bundle, pakai model_embedded.py."""
+    store = app.extensions["model_store"]
+    asli = store.path
+    store.path = tmp_path / "model-tidak-ada.json"
+    store._doc, store._mtime = None, None
+    try:
+        monkeypatch.setenv("VERCEL", "1")
+        r = client.post("/api/estimate", json=condition_payload(app))
+        assert r.status_code == 200
+        assert r.get_json()["estimasi"] > 0
+    finally:
+        store.path = asli
+        store._doc, store._mtime = None, None
+
+
+def test_data_dir_override_dan_cookie_secure_untuk_serverless(tmp_path, monkeypatch):
+    """DATA_DIR & COOKIE_SECURE dipakai saat deploy serverless (mis. Vercel)."""
+    from app import create_app as _create
+
+    data_dir = tmp_path / "data-vercel"
+    monkeypatch.setenv("DATA_DIR", str(data_dir))
+    monkeypatch.setenv("COOKIE_SECURE", "1")
+    application = _create(
+        {
+            "TESTING": True,
+            "MODEL_PATH": str(ROOT / "ml" / "model.json"),
+            "SEED_DEMO": False,
+            "SEED_CATALOG": True,
+            "SECRET_KEY": "uji-vercel",
+        }
+    )
+    assert (data_dir / "tradein.sqlite").exists()
+    assert application.config["SESSION_COOKIE_SECURE"] is True
+    c = application.test_client()
+    r = c.post("/login", data={"nama": "Vercel User", "email": "vercel@contoh.test", "telepon": "081234560555", "next": "/estimasi"})
+    assert r.status_code == 302
+    cookie = "; ".join(r.headers.getlist("Set-Cookie"))
+    assert "Secure" in cookie and "HttpOnly" in cookie
+
+
 def test_model_json_tidak_terbaca_estimator_gangguan_bagian_lain_tetap_jalan(app, client, tmp_path):
     sub = create_submission(client, app)
     store = app.extensions["model_store"]

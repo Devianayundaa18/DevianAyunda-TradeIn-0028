@@ -23,14 +23,27 @@ from .ratelimit import RateLimiter
 from .timeutil import format_wita, to_datetime_local
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-INSTANCE_DIR = BASE_DIR / "instance"
 
 
-def _secret_key() -> str:
+def _instance_dir() -> Path:
+    """Folder data runtime: lokal `instance/`, di Vercel serverless memakai `/tmp`
+    karena filesystem proyek bersifat read-only (hanya /tmp yang dapat ditulis)."""
+    override = os.environ.get("DATA_DIR")
+    if override:
+        return Path(override)
+    if os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"):
+        return Path("/tmp/tradein-instance")
+    return BASE_DIR / "instance"
+
+
+INSTANCE_DIR = _instance_dir()
+
+
+def _secret_key(instance_dir: Path | None = None) -> str:
     env = os.environ.get("SECRET_KEY")
     if env:
         return env
-    key_file = INSTANCE_DIR / "secret.key"
+    key_file = (instance_dir or INSTANCE_DIR) / "secret.key"
     if key_file.exists():
         return key_file.read_text(encoding="utf-8").strip()
     key = secrets.token_hex(32)
@@ -57,17 +70,20 @@ def format_rupiah_signed(value) -> str:
 
 
 def create_app(config: dict | None = None) -> Flask:
-    app = Flask(__name__, instance_path=str(INSTANCE_DIR))
-    INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
+    instance_dir = _instance_dir()
+    app = Flask(__name__, instance_path=str(instance_dir))
+    instance_dir.mkdir(parents=True, exist_ok=True)
 
     app.config.update(
-        SECRET_KEY=_secret_key(),
-        DATABASE=str(INSTANCE_DIR / "tradein.sqlite"),
+        SECRET_KEY=_secret_key(instance_dir),
+        DATABASE=str(instance_dir / "tradein.sqlite"),
         MODEL_PATH=str(BASE_DIR / "ml" / "model.json"),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
-        # SEC-02: aktifkan Secure di produksi (HTTPS) lewat env COOKIE_SECURE=1.
-        SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "0") == "1",
+        # SEC-02: cookie Secure aktif otomatis di Vercel (HTTPS); lokal lewat COOKIE_SECURE=1.
+        SESSION_COOKIE_SECURE=os.environ.get(
+            "COOKIE_SECURE", "1" if (os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV")) else "0"
+        ) == "1",
         # Cookie sesi 30 hari agar login pelanggan tersimpan; sesi admin tetap
         # dibatasi 8 jam tidak aktif oleh pemeriksaan server di routes_admin.
         PERMANENT_SESSION_LIFETIME=timedelta(days=30),

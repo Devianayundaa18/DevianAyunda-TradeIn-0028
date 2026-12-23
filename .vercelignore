@@ -1,0 +1,13 @@
+instance/
+tests/
+design-system/
+docs/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+ml/dataset_dummy.csv
+ml/generate_dataset.py
+ml/train_model.py

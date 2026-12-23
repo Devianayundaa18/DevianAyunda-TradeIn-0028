@@ -1,7 +1,7 @@
 {
   "nama": "Trade-In Linear Regression",
   "versi": "1.0",
-  "dibuat_pada": "2026-12-23T17:13:13+08:00",
+  "dibuat_pada": "2026-12-23T19:34:41+08:00",
   "metode": "LinearRegression (scikit-learn)",
   "fitur": [
     "harga_dasar",
