@@ -1,0 +1,86 @@
+{% extends "admin/base.html" %}
+{% block title %}Pengajuan — Admin Apple Trade-In Estimator{% endblock %}
+{% block content %}
+{% set badge_cls = {'diajukan':'badge--info','diperiksa':'badge--warning','disetujui':'badge--success','selesai':'badge--dark','ditolak':'badge--error','dibatalkan':'badge--neutral'} %}
+
+<div class="admin-head">
+  <div>
+    <h1>Pengajuan trade-in.</h1>
+    <p>Lihat pengajuan terbaru, filter berdasarkan status, atau cari berdasarkan kode dan nama pelanggan. Harga pasar mengikuti Apple Store.</p>
+  </div>
+  <a class="btn btn--secondary" href="{{ url_for('admin.dashboard') }}">Buka dashboard</a>
+</div>
+
+<nav class="filter-tabs" aria-label="Filter status pengajuan">
+  <a class="filter-tab {{ 'is-active' if not status else '' }}" href="{{ url_for('admin.list_tradeins', q=q or None) }}">Semua <span class="filter-tab__count">{{ total }}</span></a>
+  {% for s in STATUSES %}
+  <a class="filter-tab {{ 'is-active' if status == s else '' }}" href="{{ url_for('admin.list_tradeins', status=s, q=q or None) }}">{{ STATUS_LABELS[s] }} <span class="filter-tab__count">{{ counts[s] }}</span></a>
+  {% endfor %}
+</nav>
+
+<div class="toolbar">
+  <form class="search-form" method="get" action="{{ url_for('admin.list_tradeins') }}" role="search">
+    {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    <label class="sr-only" for="q">Cari kode atau nama pelanggan</label>
+    <input id="q" name="q" type="search" value="{{ q }}" placeholder="Cari kode atau nama…" maxlength="80">
+    <button type="submit" class="btn btn--primary">Cari</button>
+    {% if q or status %}
+    <a class="btn btn--secondary" href="{{ url_for('admin.list_tradeins') }}">Reset</a>
+    {% endif %}
+  </form>
+  <p class="admin-note" style="margin-top:0">Menampilkan {{ rows|length }} dari {{ total }} pengajuan · waktu WITA</p>
+</div>
+
+{% if rows %}
+<div class="table-wrap">
+  <table>
+    <caption class="sr-only">Daftar pengajuan trade-in terbaru lebih dulu</caption>
+    <thead>
+      <tr>
+        <th scope="col">Kode</th>
+        <th scope="col">Pelanggan</th>
+        <th scope="col">Perangkat</th>
+        <th scope="col" class="num">Estimasi</th>
+        <th scope="col" class="num">Harga akhir</th>
+        <th scope="col">Status</th>
+        <th scope="col">Jadwal kunjungan</th>
+        <th scope="col"><span class="sr-only">Aksi</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="cell-code"><a class="link-strong" href="{{ url_for('admin.detail_tradein', kode=r.kode) }}">{{ r.kode }}</a></td>
+        <td>
+          {{ r.nama_pelanggan }}
+          <span class="cell-sub">{{ r.kontak }}</span>
+        </td>
+        <td>
+          {{ r.nama_model_snapshot }}
+          <span class="cell-sub">{{ r.kategori_snapshot }} · {{ r.varian_snapshot or (r.kapasitas_gb ~ ' GB') }}</span>
+        </td>
+        <td class="num">{{ r.estimasi|rupiah }}</td>
+        <td class="num">{{ r.harga_akhir|rupiah }}</td>
+        <td><span class="badge {{ badge_cls.get(r.status, 'badge--neutral') }}">{{ STATUS_LABELS[r.status] }}</span></td>
+        <td>
+          {{ r.jadwal|waktu }}
+          <span class="cell-sub">Dibuat {{ r.dibuat_pada|waktu }}</span>
+        </td>
+        <td><a class="btn btn--secondary btn--sm" href="{{ url_for('admin.detail_tradein', kode=r.kode) }}" aria-label="Buka detail pengajuan {{ r.kode }}">Detail</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  {% if q or status %}
+  <p><strong>Tidak ada pengajuan yang cocok.</strong></p>
+  <p style="margin-top:6px">Coba kata kunci lain atau <a href="{{ url_for('admin.list_tradeins') }}">tampilkan semua pengajuan</a>.</p>
+  {% else %}
+  <p><strong>Belum ada pengajuan.</strong></p>
+  <p style="margin-top:6px">Pengajuan dari pelanggan akan muncul di sini.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

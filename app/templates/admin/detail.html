@@ -1,0 +1,155 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ row.kode }} — Admin Apple Trade-In Estimator{% endblock %}
+{% block content %}
+{% set badge_cls = {'diajukan':'badge--info','diperiksa':'badge--warning','disetujui':'badge--success','selesai':'badge--dark','ditolak':'badge--error','dibatalkan':'badge--neutral'} %}
+
+<div class="admin-head">
+  <div>
+    <p style="margin:0 0 6px"><a class="link-arrow" href="{{ url_for('admin.list_tradeins') }}">← Semua pengajuan</a></p>
+    <h1>{{ row.kode }}</h1>
+    <p>Dibuat {{ row.dibuat_pada|waktu }} · Jadwal kunjungan {{ row.jadwal|waktu }}</p>
+  </div>
+  <span class="badge {{ badge_cls.get(row.status, 'badge--neutral') }}" style="font-size:14px;padding:8px 16px">Status: {{ STATUS_LABELS[row.status] }}</span>
+</div>
+
+<div class="detail-grid">
+  <div class="stack">
+
+    <!-- Data pelanggan & perangkat -->
+    <section class="admin-card" aria-labelledby="data-title">
+      <h2 class="admin-card__title" id="data-title">Data pelanggan &amp; perangkat</h2>
+      <dl class="kv-grid">
+        <div class="kv"><dt>Nama pelanggan</dt><dd>{{ row.nama_pelanggan }}</dd></div>
+        <div class="kv"><dt>Kontak</dt><dd>{{ row.kontak }}</dd></div>
+        <div class="kv"><dt>Perangkat (saat pengajuan)</dt><dd>{{ row.nama_model_snapshot }}</dd></div>
+        <div class="kv"><dt>Varian / kapasitas</dt><dd>{{ row.varian_snapshot or (row.kapasitas_gb ~ ' GB') }}</dd></div>
+        <div class="kv"><dt>Kategori</dt><dd>{{ row.kategori_snapshot }}</dd></div>
+        <div class="kv"><dt>Usia perangkat</dt><dd>{{ row.usia_bulan }} bulan</dd></div>
+        <div class="kv"><dt>Kondisi layar</dt><dd>{{ KONDISI_LAYAR[row.kondisi_layar] }} ({{ row.kondisi_layar }})</dd></div>
+        <div class="kv"><dt>Kondisi bodi</dt><dd>{{ KONDISI_BODI[row.kondisi_bodi] }} ({{ row.kondisi_bodi }})</dd></div>
+        {% if row.kategori_snapshot == 'iPhone' %}
+        <div class="kv"><dt>Kondisi lensa kamera</dt><dd>{{ KONDISI_KAMERA[row.kondisi_kamera] }} ({{ row.kondisi_kamera }})</dd></div>
+        {% endif %}
+        <div class="kv"><dt>Battery health</dt><dd>{{ row.battery_health }}%</dd></div>
+        <div class="kv"><dt>Kelengkapan</dt><dd>{{ KELENGKAPAN[row.kelengkapan] }}</dd></div>
+        <div class="kv"><dt>Harga pasar bekas saat pengajuan</dt><dd>{{ row.harga_dasar_snapshot|rupiah }}</dd></div>
+        <div class="kv"><dt>Jadwal kunjungan</dt><dd>{{ row.jadwal|waktu }}</dd></div>
+      </dl>
+      <p class="admin-note">Data perangkat dan estimasi disimpan saat pengajuan dibuat. Perubahan nama, varian, atau harga pasar model tidak mengubah pengajuan ini.</p>
+    </section>
+
+    <!-- Harga akhir -->
+    <section class="admin-card" aria-labelledby="harga-title">
+      <h2 class="admin-card__title" id="harga-title">Estimasi dan harga akhir</h2>
+      <div class="price-compare">
+        <div class="price-tile">
+          <div class="price-tile__label">Estimasi model AI</div>
+          <div class="price-tile__value">{{ row.estimasi|rupiah }}</div>
+        </div>
+        <div class="price-tile price-tile--final {{ '' if row.harga_akhir is not none else 'price-tile--empty' }}">
+          <div class="price-tile__label">Harga akhir</div>
+          <div class="price-tile__value" id="harga-akhir-display">{{ row.harga_akhir|rupiah if row.harga_akhir is not none else 'Belum diisi' }}</div>
+        </div>
+      </div>
+
+      {% if selisih is not none %}
+      <p class="admin-note" style="margin:0 0 14px">
+        Selisih dari estimasi:
+        <strong>{{ (row.harga_akhir - row.estimasi)|rupiah_signed }}</strong>
+        ({{ '%.2f'|format(selisih) }}%).
+        {% if selisih > 10 %}<span class="badge badge--warning">Di atas toleransi 10%</span>
+        {% else %}<span class="badge badge--success">Dalam toleransi 10%</span>{% endif %}
+      </p>
+      {% endif %}
+
+      {% if row.status == 'diperiksa' %}
+      <form class="price-form" id="price-form" method="post" action="{{ url_for('admin.save_price', kode=row.kode) }}" novalidate
+            data-diff-form data-estimasi="{{ row.estimasi }}" data-toleransi="10" data-draft-key="tradein-draft-{{ row.kode }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-field">
+          <label for="harga_akhir">Harga akhir (Rp)</label>
+          <input id="harga_akhir" name="harga_akhir" type="number" min="0" step="1" inputmode="numeric" required
+                 value="{{ row.harga_akhir if row.harga_akhir is not none else '' }}" placeholder="Contoh: 6500000" aria-describedby="diff-hint alasan-help">
+        </div>
+        <div class="form-field">
+          <label for="alasan_selisih">Alasan perubahan harga</label>
+          <textarea id="alasan_selisih" name="alasan_selisih" maxlength="500" placeholder="Wajib diisi bila selisih harga akhir lebih dari 10% dari estimasi." aria-describedby="diff-hint alasan-help">{{ row.alasan_selisih or '' }}</textarea>
+          <p class="field__help" id="alasan-help">Alasan juga wajib diisi bila Anda menolak pengajuan. Maksimal 500 karakter.</p>
+        </div>
+        <p class="diff-hint" id="diff-hint" role="status" aria-live="polite">Masukkan harga akhir untuk melihat selisih terhadap estimasi.</p>
+        <div class="action-row">
+          <button type="submit" class="btn btn--secondary">Simpan harga akhir</button>
+          <button type="submit" class="btn btn--primary" name="ke" value="disetujui" formaction="{{ url_for('admin.change_tradein_status', kode=row.kode) }}">Setujui</button>
+          <button type="submit" class="btn btn--danger" name="ke" value="ditolak" formaction="{{ url_for('admin.change_tradein_status', kode=row.kode) }}">Tolak</button>
+        </div>
+      </form>
+      <p class="admin-note"><strong>Simpan harga akhir</strong> menyimpan tanpa mengubah status. <strong>Setujui</strong> memerlukan harga akhir dan mengubah status menjadi Disetujui. <strong>Tolak</strong> memerlukan alasan dan mengubah status menjadi Ditolak.</p>
+      {% elif row.alasan_selisih %}
+      <div class="reason-box"><strong>Alasan tercatat:</strong> {{ row.alasan_selisih }}</div>
+      {% endif %}
+
+      {% if row.status in ['diajukan', 'dibatalkan'] %}
+      <p class="admin-note" style="margin-top:0">Harga akhir dapat diisi setelah status pengajuan diubah menjadi <strong>Diperiksa</strong>.</p>
+      {% elif row.status in ['disetujui', 'selesai'] %}
+      <p class="admin-note" style="margin-top:0">Harga akhir telah dikunci karena pengajuan sudah {{ STATUS_LABELS[row.status]|lower }}.</p>
+      {% endif %}
+    </section>
+
+    <!-- Tindakan status -->
+    <section class="admin-card" aria-labelledby="aksi-title">
+      <h2 class="admin-card__title" id="aksi-title">Tindakan status</h2>
+
+      {% if 'diperiksa' in allowed %}
+      <p class="admin-note" style="margin-top:0">Pemohon sudah datang? Mulai pemeriksaan perangkat. Setelah status Diperiksa, Anda dapat mengisi harga akhir dan menyetujui atau menolak.</p>
+      <div class="action-row">
+        <form method="post" action="{{ url_for('admin.change_tradein_status', kode=row.kode) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="ke" value="diperiksa">
+          <button type="submit" class="btn btn--primary">Mulai periksa</button>
+        </form>
+      </div>
+      {% endif %}
+
+      {% if 'selesai' in allowed %}
+      <p class="admin-note" style="margin-top:0">Harga akhir sudah disetujui pelanggan. Tandai selesai setelah perangkat dan harga akhir diserahterimakan.</p>
+      <div class="action-row">
+        <form method="post" action="{{ url_for('admin.change_tradein_status', kode=row.kode) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="ke" value="selesai">
+          <button type="submit" class="btn btn--primary">Tandai selesai (serah terima)</button>
+        </form>
+      </div>
+      {% endif %}
+
+      {% if 'dibatalkan' in allowed %}
+      <p class="admin-note" style="margin-top:18px">Batalkan pengajuan sebelum diperiksa. Tindakan ini tidak dapat dibatalkan.</p>
+      <div class="action-row">
+        <form method="post" action="{{ url_for('admin.change_tradein_status', kode=row.kode) }}" data-confirm="Batalkan pengajuan {{ row.kode }}? Tindakan ini tidak dapat dibatalkan.">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="ke" value="dibatalkan">
+          <button type="submit" class="btn btn--secondary">Batalkan pengajuan</button>
+        </form>
+      </div>
+      {% endif %}
+
+      {% if not allowed %}
+      <p class="admin-note" style="margin-top:0">Pengajuan berstatus <strong>{{ STATUS_LABELS[row.status] }}</strong>. Tidak ada perubahan status lagi yang tersedia. {% if row.status == 'ditolak' and row.alasan_selisih %}<br>Alasan: {{ row.alasan_selisih }}{% endif %}</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- Riwayat -->
+  <aside class="admin-card" aria-labelledby="riwayat-title">
+    <h2 class="admin-card__title" id="riwayat-title">Riwayat status</h2>
+    <ol class="timeline">
+      {% for log in logs %}
+      <li>
+        <p class="timeline__title">{{ STATUS_LABELS.get(log.ke, log.ke) }}</p>
+        <p class="timeline__meta">{{ log.waktu|waktu }} · oleh {{ log.oleh }}</p>
+        {% if log.catatan %}<p class="timeline__note">{{ log.catatan }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </aside>
+</div>
+{% endblock %}

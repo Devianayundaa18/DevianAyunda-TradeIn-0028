@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Lacak Status Pengajuan — Apple Trade-In Estimator{% endblock %}
+{% block meta_description %}Lacak status pengajuan trade-in Anda dengan kode pengajuan dan kontak yang terdaftar.{% endblock %}
+{% block body_class %}page-lacak{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Lacak status</p>
+    <h1 class="page-hero__title">Pantau pengajuan Anda.</h1>
+    <p class="page-hero__lead">Masukkan kode pengajuan dan kontak yang Anda gunakan saat mengajukan. Data hanya ditampilkan bila keduanya cocok.</p>
+  </div>
+</section>
+
+<div class="container track-layout" id="tracker"
+     data-track-url="{{ url_for('api.post_track') }}"
+     data-cancel-url="{{ url_for('api.cancel_tradein', kode='__KODE__') }}">
+
+  <form class="card form-card" id="track-form" novalidate>
+    <div class="form-field">
+      <label for="track-kode">Kode pengajuan</label>
+      <input id="track-kode" name="kode" type="text" autocomplete="off" spellcheck="false" placeholder="TI-2026-0042" maxlength="24" required aria-describedby="err-track-kode">
+      <p class="field__error" id="err-track-kode" data-error-for="kode"></p>
+    </div>
+    <div class="form-field">
+      <label for="track-kontak">Email atau nomor telepon</label>
+      <input id="track-kontak" name="kontak" type="text" autocomplete="email" maxlength="120" placeholder="Kontak yang Anda daftarkan" required aria-describedby="err-track-kontak" value="{{ customer.email if customer else '' }}">
+      <p class="field__error" id="err-track-kontak" data-error-for="kontak"></p>
+    </div>
+    <div class="alert alert--error" id="track-error" role="alert" tabindex="-1" hidden></div>
+    <button type="submit" class="btn btn--primary btn--lg btn--block" id="track-submit">
+      <span class="btn__label">Lacak pengajuan</span>
+    </button>
+    <p class="field__help">Kode pengajuan dimulai dengan <code>TI-</code> dan diikuti 4 karakter unik, contoh <code>TI-2026-0042</code> atau <code>TI-2026-X7K2</code>.</p>
+  </form>
+
+  <div class="track-result" id="track-result" aria-live="polite" hidden></div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/lacak.js') }}" defer></script>
+{% endblock %}

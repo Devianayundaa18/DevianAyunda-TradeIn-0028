@@ -1,0 +1,115 @@
+{% extends "admin/base.html" %}
+{% block title %}Model Perangkat — Admin Apple Trade-In Estimator{% endblock %}
+{% block content %}
+<div class="admin-head">
+  <div>
+    <h1>Model perangkat.</h1>
+    <p>Katalog harga pasar Apple Store. Setiap model memiliki varian kapasitas/konfigurasi dengan harga pasar bekas. Model nonaktif tidak tampil bagi pelanggan, tetapi pengajuan lama tetap utuh.</p>
+  </div>
+  <div>
+    <span class="badge badge--info">{{ jumlah_keluarga }} keluarga model</span>
+    <span class="badge badge--success">Varian aktif: {{ jumlah_aktif }}</span>
+    <span class="badge badge--neutral">Nonaktif: {{ jumlah_nonaktif }}</span>
+  </div>
+</div>
+
+<div class="device-layout">
+  <section class="admin-card" aria-labelledby="tambah-title">
+    <h2 class="admin-card__title" id="tambah-title">Tambah varian model</h2>
+    <form class="add-form add-form--stack" method="post" action="{{ url_for('admin.add_device') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-field">
+        <label for="new-nama">Nama model</label>
+        <input id="new-nama" name="nama" type="text" maxlength="80" required placeholder="Contoh: iPhone 17 Pro Max">
+      </div>
+      <div class="form-field">
+        <label for="new-varian">Varian / kapasitas</label>
+        <input id="new-varian" name="varian" type="text" maxlength="40" required placeholder="Contoh: 256 GB atau Wi-Fi · 128 GB">
+      </div>
+      <div class="form-field">
+        <label for="new-kategori">Kategori</label>
+        <select id="new-kategori" name="kategori" required>
+          {% for k in kategori_list %}<option value="{{ k }}">{{ k }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="new-kapasitas">Kapasitas penyimpanan (GB)</label>
+        <input id="new-kapasitas" name="kapasitas_gb" type="number" min="16" max="8192" step="1" required placeholder="256" inputmode="numeric">
+      </div>
+      <div class="form-field">
+        <label for="new-harga">Harga pasar bekas (Rp)</label>
+        <input id="new-harga" name="harga_dasar" type="number" min="1" step="1" required placeholder="15799000" inputmode="numeric">
+      </div>
+      <button type="submit" class="btn btn--primary">Tambah varian</button>
+    </form>
+    <p class="admin-note">Harga pasar bekas menjadi batas atas estimasi tukar tambah (BR-03). Estimasi dihitung dari harga tersebut dikali rasio trade-in toko dan penyesuaian kondisi. Menambah atau mengubah model tidak mengubah pengajuan yang sudah ada.</p>
+  </section>
+
+  <div class="device-list">
+    {% for fam in families %}
+    <section class="family-card">
+      <header class="family-card__head">
+        <div>
+          <h2 class="family-card__name">{{ fam.nama }}</h2>
+          <p class="family-card__meta">{{ fam.kategori }} · {{ fam.variants|length }} varian · {{ fam.jumlah_aktif }} aktif</p>
+        </div>
+        <span class="badge {{ 'badge--success' if fam.jumlah_aktif == fam.variants|length else ('badge--warning' if fam.jumlah_aktif else 'badge--neutral') }}">
+          {{ 'Semua aktif' if fam.jumlah_aktif == fam.variants|length else ('Sebagian nonaktif' if fam.jumlah_aktif else 'Nonaktif') }}
+        </span>
+      </header>
+
+      {% for r in fam.variants %}
+      <article class="variant-row {{ 'variant-row--off' if not r.aktif }}">
+        <div class="variant-row__main">
+          <div>
+            <span class="variant-row__label">{{ r.varian }}</span>
+            <span class="badge {{ 'badge--success' if r.aktif else 'badge--neutral' }}">{{ 'Aktif' if r.aktif else 'Nonaktif' }}</span>
+          </div>
+          <p class="variant-row__prices">
+            <span>Harga pasar bekas <strong>{{ r.harga_dasar|rupiah }}</strong></span>
+            <span class="muted">ID {{ r.id }} · {{ r.kapasitas_gb }} GB</span>
+          </p>
+        </div>
+        <div class="variant-row__actions">
+          <form method="post" action="{{ url_for('admin.toggle_device', model_id=r.id) }}"
+                data-confirm="{{ 'Nonaktifkan ' ~ r.nama ~ ' ' ~ r.varian ~ '? Varian tidak akan tampil bagi pelanggan, tetapi pengajuan lama tetap utuh.' if r.aktif else 'Aktifkan kembali ' ~ r.nama ~ ' ' ~ r.varian ~ '?' }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn--secondary btn--sm">{{ 'Nonaktifkan' if r.aktif else 'Aktifkan kembali' }}</button>
+          </form>
+          <details>
+            <summary>Ubah</summary>
+            <form method="post" action="{{ url_for('admin.edit_device', model_id=r.id) }}" novalidate>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="form-field">
+                <label for="nama-{{ r.id }}">Nama model</label>
+                <input id="nama-{{ r.id }}" name="nama" type="text" maxlength="80" value="{{ r.nama }}" required>
+              </div>
+              <div class="form-field">
+                <label for="varian-{{ r.id }}">Varian</label>
+                <input id="varian-{{ r.id }}" name="varian" type="text" maxlength="40" value="{{ r.varian }}" required>
+              </div>
+              <div class="form-field">
+                <label for="kat-{{ r.id }}">Kategori</label>
+                <select id="kat-{{ r.id }}" name="kategori">
+                  {% for k in kategori_list %}<option value="{{ k }}" {{ 'selected' if k == r.kategori }}>{{ k }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="kap-{{ r.id }}">Kapasitas (GB)</label>
+                <input id="kap-{{ r.id }}" name="kapasitas_gb" type="number" min="16" max="8192" value="{{ r.kapasitas_gb }}" required>
+              </div>
+              <div class="form-field">
+                <label for="harga-{{ r.id }}">Harga pasar bekas (Rp)</label>
+                <input id="harga-{{ r.id }}" name="harga_dasar" type="number" min="1" step="1" value="{{ r.harga_dasar }}" required>
+              </div>
+              <button type="submit" class="btn btn--primary btn--sm">Simpan perubahan</button>
+            </form>
+          </details>
+        </div>
+      </article>
+      {% endfor %}
+    </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

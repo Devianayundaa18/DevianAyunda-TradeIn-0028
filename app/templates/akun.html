@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Pengajuan Saya — Apple Trade-In Estimator{% endblock %}
+{% block meta_description %}Riwayat pengajuan trade-in perangkat Anda berdasarkan akun pelanggan.{% endblock %}
+{% block body_class %}page-akun{% endblock %}
+{% block content %}
+{% set badge_cls = {'diajukan':'badge--info','diperiksa':'badge--warning','disetujui':'badge--success','selesai':'badge--dark','ditolak':'badge--error','dibatalkan':'badge--neutral'} %}
+
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Akun pelanggan</p>
+    <h1 class="page-hero__title">Pengajuan saya.</h1>
+    <p class="page-hero__lead">Halo, <strong>{{ customer.nama }}</strong>. Berikut seluruh riwayat pengajuan perangkat yang tercatat pada akun Anda.</p>
+  </div>
+</section>
+
+<div class="container akun-layout">
+  <section class="card akun-profile" aria-labelledby="akun-profil-title">
+    <h2 class="akun-profile__title" id="akun-profil-title">Data akun tersimpan</h2>
+    <dl class="summary-list">
+      <div><dt>Nama lengkap</dt><dd>{{ customer.nama }}</dd></div>
+      <div><dt>Email</dt><dd>{{ customer.email }}</dd></div>
+      <div><dt>Nomor telepon</dt><dd>{{ customer.telepon }}</dd></div>
+      <div><dt>Total pengajuan</dt><dd>{{ rows|length }} pengajuan</dd></div>
+    </dl>
+    <div class="panel__actions">
+      <a class="btn btn--primary" href="{{ url_for('public.estimasi') }}">Mulai estimasi baru</a>
+    </div>
+    <p class="field__help">Data login dan riwayat pengajuan tersimpan di akun Anda. Masuk kembali dengan email yang sama untuk melihat riwayat ini lagi.</p>
+  </section>
+
+  {% if rows %}
+  <section class="akun-history" aria-labelledby="riwayat-title">
+    <h2 class="akun-history__title" id="riwayat-title">Riwayat pengajuan perangkat</h2>
+    <div class="akun-list">
+      {% for r in rows %}
+      <article class="card akun-item">
+        <div class="akun-item__head">
+          <div>
+            <p class="akun-item__code">{{ r.kode }}</p>
+            <p class="akun-item__date">{{ r.dibuat_pada|waktu }}</p>
+          </div>
+          <span class="badge {{ badge_cls.get(r.status, 'badge--neutral') }}">{{ STATUS_LABELS[r.status] }}</span>
+        </div>
+        <h3 class="akun-item__device">{{ r.nama_model_snapshot }} <span>· {{ r.varian_snapshot or (r.kapasitas_gb ~ ' GB') }}</span></h3>
+        <dl class="akun-item__prices">
+          <div><dt>Estimasi awal</dt><dd>{{ r.estimasi|rupiah }}</dd></div>
+          <div><dt>Harga akhir</dt><dd>{{ r.harga_akhir|rupiah if r.harga_akhir is not none else 'Menunggu pemeriksaan' }}</dd></div>
+        </dl>
+        <div class="akun-item__actions">
+          <a class="btn btn--secondary btn--sm" href="{{ url_for('public.lacak', kode=r.kode) }}">Lacak / lihat detail
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% else %}
+  <section class="card akun-empty" aria-labelledby="kosong-title">
+    <h2 class="akun-history__title" id="kosong-title">Belum ada pengajuan</h2>
+    <p class="panel__lead">Akun Anda sudah tersimpan. Silakan mulai estimasi perangkat untuk membuat pengajuan pertama — riwayatnya akan muncul di halaman ini setiap kali Anda masuk kembali.</p>
+    <div class="panel__actions">
+      <a class="btn btn--primary btn--lg" href="{{ url_for('public.estimasi') }}">Mulai estimasi</a>
+    </div>
+  </section>
+  {% endif %}
+</div>
+
+{% endblock %}

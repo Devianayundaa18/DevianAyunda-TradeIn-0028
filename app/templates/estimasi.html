@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+{% block title %}Estimasi Nilai Tukar — Apple Trade-In Estimator{% endblock %}
+{% block meta_description %}Hitung perkiraan nilai tukar perangkat Anda dalam hitungan menit, lalu ajukan trade-in dan pantau statusnya.{% endblock %}
+{% block body_class %}page-estimasi{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Estimasi trade-in</p>
+    <h1 class="page-hero__title">Estimasi nilai tukar.</h1>
+    <p class="page-hero__lead">Pilih perangkat dan kondisinya. Hasilnya muncul dalam hitungan detik — dan Anda bisa langsung mengajukan trade-in.</p>
+    <p class="page-hero__account">Masuk sebagai <strong>{{ customer.nama }}</strong> · <a href="{{ url_for('public.akun') }}">Lihat riwayat pengajuan saya</a></p>
+  </div>
+</section>
+
+<div class="container est-shell" id="estimator"
+     data-models-url="{{ url_for('api.list_models') }}"
+     data-estimate-url="{{ url_for('api.post_estimate') }}"
+     data-submit-url="{{ url_for('api.post_tradein') }}"
+     data-lacak-url="{{ url_for('public.lacak') }}">
+
+  <ol class="stepper" aria-label="Langkah estimasi">
+    <li class="stepper__item is-active" data-indicator="1"><span class="stepper__num">1</span><span class="stepper__label">Perangkat</span></li>
+    <li class="stepper__item" data-indicator="2"><span class="stepper__num">2</span><span class="stepper__label">Kondisi</span></li>
+    <li class="stepper__item" data-indicator="3"><span class="stepper__num">3</span><span class="stepper__label">Estimasi</span></li>
+  </ol>
+
+  <p class="sr-only" aria-live="polite" id="sr-status"></p>
+
+  <div class="est-layout">
+    <div class="est-main">
+
+      <!-- STEP 1 -->
+      <section class="panel card" data-step="1" aria-labelledby="step1-title" tabindex="-1">
+        <h2 class="panel__title" id="step1-title">Pilih perangkat Anda.</h2>
+        <p class="panel__lead">Hanya model aktif yang tersedia di Apple Trade-In Demo Store. Harga mengikuti harga pasar Apple Store.</p>
+
+        <div class="alert alert--error" data-error-summary hidden role="alert" tabindex="-1"></div>
+
+        <fieldset class="field">
+          <legend>Kategori</legend>
+          <div class="choice-grid choice-grid--3" id="kategori-options">
+            <p class="muted">Memuat kategori…</p>
+          </div>
+          <p class="field__error" data-error-for="kategori"></p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Model</legend>
+          <div class="choice-list" id="model-options">
+            <p class="muted">Memuat model perangkat…</p>
+          </div>
+          <p class="field__error" data-error-for="model_id"></p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Kapasitas / konfigurasi</legend>
+          <div class="pill-group" id="kapasitas-options"></div>
+          <p class="field__help" id="harga-acuan" aria-live="polite">Pilih model dan kapasitas untuk melihat harga pasar.</p>
+          <p class="field__error" data-error-for="kapasitas_gb"></p>
+        </fieldset>
+
+        <div class="field">
+          <label class="field__label" for="usia-number">Usia perangkat</label>
+          <div class="range-row">
+            <input type="range" id="usia-range" min="0" max="120" step="1" value="24" aria-label="Usia perangkat dalam bulan (slider)">
+            <div class="input-suffix">
+              <input type="number" id="usia-number" min="0" max="120" step="1" value="24" inputmode="numeric" aria-describedby="usia-help usia-error">
+              <span>bulan</span>
+            </div>
+          </div>
+          <p class="field__help" id="usia-help">0 sampai 120 bulan. Perkirakan sejak pertama kali dipakai.</p>
+          <p class="field__error" id="usia-error" data-error-for="usia_bulan"></p>
+        </div>
+
+        <div class="panel__actions">
+          <button type="button" class="btn btn--primary btn--lg" data-next="2">Lanjut</button>
+          <button type="button" class="btn btn--secondary" data-action="reset">Mulai ulang</button>
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="panel card" data-step="2" aria-labelledby="step2-title" tabindex="-1" hidden>
+        <h2 class="panel__title" id="step2-title">Bagaimana kondisi perangkat?</h2>
+        <p class="panel__lead">Jawab sejujur mungkin. Kondisi yang berbeda saat pemeriksaan dapat mengubah harga akhir.</p>
+
+        <div class="alert alert--error" data-error-summary hidden role="alert" tabindex="-1"></div>
+
+        <fieldset class="field">
+          <legend>Kondisi layar</legend>
+          <div class="choice-grid choice-grid--2" role="radiogroup" aria-label="Kondisi layar">
+            <label class="choice">
+              <input type="radio" name="kondisi_layar" value="0" data-label="Mulus">
+              <span class="choice__body"><span class="choice__title">Mulus</span><span class="choice__desc">Tanpa goresan atau retak berarti</span></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="kondisi_layar" value="1" data-label="Lecet halus">
+              <span class="choice__body"><span class="choice__title">Lecet halus</span><span class="choice__desc">Goresan ringan, terlihat saat cahaya tertentu</span></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="kondisi_layar" value="2" data-label="Retak atau goresan dalam">
+              <span class="choice__body"><span class="choice__title">Retak atau goresan dalam</span><span class="choice__desc">Retak halus atau goresan yang terasa</span></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="kondisi_layar" value="3" data-label="Rusak parah">
+              <span class="choice__body"><span class="choice__title">Rusak parah</span><span class="choice__desc">Tidak berfungsi atau pecah</span></span>
+            </label>
+          </div>
+          <p class="field__error" data-error-for="kondisi_layar"></p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Kondisi bodi</legend>
+          <div class="choice-grid choice-grid--2" role="radiogroup" aria-label="Kondisi bodi">
+            <label class="choice">
+              <input type="radio" name="kondisi_bodi" value="0" data-label="Mulus">
+              <span class="choice__body"><span class="choice__title">Mulus</span><span class="choice__desc">Tanpa lecet atau penyok</span></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="kondisi_bodi" value="1" data-label="Lecet halus">
+              <span class="choice__body"><span class="choice__title">Lecet halus</span><span class="choice__desc">Baret ringan pada bingkai atau punggung</span></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="kondisi_bodi" value="2" data-label="Penyok atau baret dalam">
+              <span class="choice__body"><span class="choice__title">Penyok atau baret dalam</span><span class="choice__desc">Penyok atau baret yang jelas terlihat</span></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="kondisi_bodi" value="3" data-label="Rusak parah">
+              <span class="choice__body"><span class="choice__title">Rusak parah</span><span class="choice__desc">Bengkok, patah, atau terbuka</span></span>
+            </label>
+          </div>
+          <p class="field__error" data-error-for="kondisi_bodi"></p>
+        </fieldset>
+
+        <fieldset class="field" id="kamera-field" hidden>
+          <legend>Kondisi lensa kamera</legend>
+          <div class="choice-grid choice-grid--2" role="radiogroup" aria-label="Kondisi lensa kamera">
+            <label class="choice">
+              <input type="radio" name="kondisi_kamera" value="0" data-label="Mulus">
+              <span class="choice__body"><span class="choice__title">Mulus</span><span class="choice__desc">Tanpa goresan atau retak pada lensa</span></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="kondisi_kamera" value="1" data-label="Lecet halus">
+              <span class="choice__body"><span class="choice__title">Lecet halus</span><span class="choice__desc">Goresan ringan pada kaca lensa</span></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="kondisi_kamera" value="2" data-label="Retak atau goresan dalam">
+              <span class="choice__body"><span class="choice__title">Retak atau goresan dalam</span><span class="choice__desc">Retak halus atau goresan yang terasa</span></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="kondisi_kamera" value="3" data-label="Rusak parah">
+              <span class="choice__body"><span class="choice__title">Rusak parah</span><span class="choice__desc">Lensa pecah atau tidak berfungsi</span></span>
+            </label>
+          </div>
+          <p class="field__error" data-error-for="kondisi_kamera"></p>
+        </fieldset>
+
+        <div class="field">
+          <label class="field__label" for="battery-number">Battery health</label>
+          <div class="range-row range-row--battery">
+            <input type="range" id="battery-range" min="0" max="100" step="1" value="85" aria-label="Battery health dalam persen (slider)">
+            <div class="input-suffix">
+              <input type="number" id="battery-number" min="0" max="100" step="1" value="85" inputmode="numeric" aria-describedby="battery-help battery-error">
+              <span>%</span>
+            </div>
+          </div>
+          <p class="field__help" id="battery-help">Kapasitas baterai terhadap kondisi baru, 0 sampai 100%. Lihat di Pengaturan › Baterai.</p>
+          <p class="field__error" id="battery-error" data-error-for="battery_health"></p>
+        </div>
+
+        <fieldset class="field">
+          <legend>Kelengkapan</legend>
+          <div class="choice-grid choice-grid--2" role="radiogroup" aria-label="Kelengkapan">
+            <label class="choice">
+              <input type="radio" name="kelengkapan" value="3" data-label="Lengkap (kotak dan charger)">
+              <span class="choice__body"><span class="choice__title">Lengkap</span><span class="choice__desc">Kotak dan charger disertakan</span></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="kelengkapan" value="2" data-label="Hanya kotak">
+              <span class="choice__body"><span class="choice__title">Hanya kotak</span><span class="choice__desc">Kotak disertakan, tanpa charger</span></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="kelengkapan" value="1" data-label="Hanya charger">
+              <span class="choice__body"><span class="choice__title">Hanya charger</span><span class="choice__desc">Charger disertakan, tanpa kotak</span></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="kelengkapan" value="0" data-label="Tidak lengkap (perangkat saja)">
+              <span class="choice__body"><span class="choice__title">Tidak lengkap</span><span class="choice__desc">Perangkat saja tanpa kotak atau charger</span></span>
+            </label>
+          </div>
+          <p class="field__error" data-error-for="kelengkapan"></p>
+        </fieldset>
+
+        <div class="panel__actions">
+          <button type="button" class="btn btn--primary btn--lg" data-action="estimate">
+            <span class="btn__label">Hitung estimasi</span>
+          </button>
+          <button type="button" class="btn btn--secondary" data-back="1">Kembali</button>
+        </div>
+      </section>
+
+      <!-- STEP 3: HASIL -->
+      <section class="panel card" data-step="3" aria-labelledby="step3-title" tabindex="-1" hidden>
+        <p class="eyebrow">Hasil estimasi</p>
+        <h2 class="panel__title" id="step3-title">Perkiraan nilai tukar Anda.</h2>
+
+        <div class="alert alert--error" id="result-error" role="alert" tabindex="-1" hidden>
+          <span id="result-error-text"></span>
+          <button type="button" class="btn btn--ghost btn--sm" data-action="retry-estimate">Coba lagi</button>
+        </div>
+
+        <div id="result-body">
+          <div class="result-head">
+            <div>
+              <p class="result-label">Estimasi harga tukar</p>
+              <p class="result-price" id="result-estimate">—</p>
+              <p class="result-range" id="result-range"></p>
+            </div>
+            <span class="badge badge--info" id="result-model-badge"></span>
+          </div>
+
+          <div class="disclaimer" role="note">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor"/></svg>
+            <p><strong>Perkiraan nilai tukar Anda.</strong> Harga akhir ditentukan setelah perangkat diperiksa. Estimasi dihitung dengan model AI dari harga pasar bekas Apple Store dan penyesuaian usia serta kondisi. Bila kondisinya berbeda, nilai dapat direvisi dan Anda boleh menolak harga tersebut.</p>
+          </div>
+
+          <p class="result-refs" id="result-refs"></p>
+
+          <h3 class="subhead">Faktor yang memengaruhi estimasi</h3>
+          <ul class="factors" id="result-factors"></ul>
+          <p class="field__help" id="result-clamped" hidden>Estimasi telah dibatasi agar tidak negatif dan tidak melebihi harga dasar model.</p>
+          <p class="field__help" id="result-meta"></p>
+
+          <div class="panel__actions">
+            <button type="button" class="btn btn--primary btn--lg" data-action="show-submit">Ajukan trade-in</button>
+            <button type="button" class="btn btn--secondary" data-back="2">Ubah kondisi</button>
+          </div>
+
+          <!-- FORM PENGAJUAN -->
+          <div class="submit-panel" id="submit-panel" hidden>
+            <h3 class="subhead" id="submit-title" tabindex="-1">Ajukan trade-in</h3>
+            <p class="panel__lead">Estimasi dan kondisi perangkat disimpan saat pengajuan dibuat. Anda akan menerima kode unik untuk melacak status.</p>
+            <p class="customer-session-note">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c.7-3.5 3.5-5.5 7-5.5s6.3 2 7 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              Masuk sebagai <strong>{{ customer.nama }}</strong> · {{ customer.email }} · {{ customer.telepon }}
+            </p>
+            <div class="alert alert--error" id="submit-error" role="alert" tabindex="-1" hidden></div>
+            <form id="submit-form" novalidate>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="nama_pelanggan">Nama lengkap</label>
+                  <input id="nama_pelanggan" name="nama_pelanggan" type="text" autocomplete="name" maxlength="80" required aria-describedby="err-nama nama-akun-help" value="{{ customer.nama }}" readonly>
+                  <p class="field__help" id="nama-akun-help">Terisi otomatis dari akun pelanggan Anda.</p>
+                  <p class="field__error" id="err-nama" data-error-for="nama_pelanggan"></p>
+                </div>
+                <div class="form-field">
+                  <label for="kontak">Email atau nomor telepon</label>
+                  <input id="kontak" name="kontak" type="text" autocomplete="email" maxlength="120" placeholder="nama@contoh.test atau 0812…" required aria-describedby="err-kontak kontak-akun-help" value="{{ customer.email }}" readonly>
+                  <p class="field__help" id="kontak-akun-help">Terisi otomatis dari akun pelanggan Anda.</p>
+                  <p class="field__error" id="err-kontak" data-error-for="kontak"></p>
+                </div>
+                <div class="form-field form-field--full">
+                  <label for="jadwal">Jadwal kunjungan</label>
+                  <input id="jadwal" name="jadwal" type="datetime-local" min="{{ min_jadwal }}" required aria-describedby="err-jadwal jadwal-help">
+                  <p class="field__help" id="jadwal-help">Waktu Indonesia Tengah (WITA, UTC+8). Gunakan data dummy untuk demo.</p>
+                  <p class="field__error" id="err-jadwal" data-error-for="jadwal"></p>
+                </div>
+              </div>
+              <p class="field__help">Dengan mengirim, Anda memahami bahwa ini demo akademik dan seluruh data bersifat dummy.</p>
+              <div class="panel__actions">
+                <button type="submit" class="btn btn--primary btn--lg" id="submit-button">Kirim pengajuan</button>
+                <button type="button" class="btn btn--secondary" data-action="hide-submit">Batal</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 4: SUKSES -->
+      <section class="panel card success-panel" data-step="4" aria-labelledby="step4-title" tabindex="-1" hidden>
+        <div class="success-check" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="m6 12.5 4 4 8-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <p class="eyebrow">Pengajuan diterima</p>
+        <h2 class="panel__title" id="step4-title">Simpan kode Anda.</h2>
+        <p class="panel__lead">Pengajuan diterima. Simpan kode Anda untuk melacak status.</p>
+
+        <div class="code-box">
+          <div>
+            <span class="code-box__label">Kode pengajuan</span>
+            <strong id="success-code">TI-2026-0000</strong>
+          </div>
+          <button type="button" class="btn btn--secondary btn--sm" data-action="copy-code">Salin kode</button>
+        </div>
+
+        <dl class="summary-list" id="success-summary"></dl>
+
+        <div class="panel__actions">
+          <a class="btn btn--primary btn--lg" id="success-track-link" href="{{ url_for('public.lacak') }}">Lacak status</a>
+          <a class="btn btn--secondary" href="{{ url_for('public.home') }}">Kembali ke beranda</a>
+        </div>
+        <p class="field__help">Gunakan kode di atas bersama kontak yang Anda daftarkan untuk membuka pelacakan.</p>
+      </section>
+    </div>
+
+    <!-- RINGKASAN -->
+    <aside class="est-summary" aria-label="Ringkasan pilihan Anda">
+      <div class="summary-card">
+        <p class="eyebrow">Ringkasan</p>
+        <p class="summary-device" id="summary-device">Belum ada perangkat dipilih</p>
+        <dl class="summary-list">
+          <div><dt>Model</dt><dd id="sum-model">—</dd></div>
+          <div><dt>Varian</dt><dd id="sum-kapasitas">—</dd></div>
+          <div><dt>Kategori</dt><dd id="sum-kategori">—</dd></div>
+          <div><dt>Usia</dt><dd id="sum-usia">—</dd></div>
+          <div><dt>Layar</dt><dd id="sum-layar">—</dd></div>
+          <div><dt>Bodi</dt><dd id="sum-bodi">—</dd></div>
+          <div><dt>Lensa kamera</dt><dd id="sum-kamera">—</dd></div>
+          <div><dt>Battery health</dt><dd id="sum-battery">—</dd></div>
+          <div><dt>Kelengkapan</dt><dd id="sum-lengkap">—</dd></div>
+          <div><dt>Harga pasar bekas</dt><dd id="sum-harga-bekas">—</dd></div>
+        </dl>
+        <p class="summary-note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor"/></svg>
+          Estimasi bukan janji harga. Harga akhir ditentukan setelah pemeriksaan.
+        </p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/estimasi.js') }}" defer></script>
+{% endblock %}

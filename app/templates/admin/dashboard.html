@@ -1,0 +1,125 @@
+{% extends "admin/base.html" %}
+{% block title %}Dashboard — Admin Apple Trade-In Estimator{% endblock %}
+{% block content %}
+{% set badge_cls = {'diajukan':'badge--info','diperiksa':'badge--warning','disetujui':'badge--success','selesai':'badge--dark','ditolak':'badge--error','dibatalkan':'badge--neutral'} %}
+
+<div class="admin-head">
+  <div>
+    <h1>Dashboard.</h1>
+    <p>Ringkasan jumlah pengajuan per status dan kategori, serta akurasi estimasi terhadap harga akhir pada pengajuan Selesai.</p>
+  </div>
+  <a class="btn btn--secondary" href="{{ url_for('admin.evaluation') }}">Lihat evaluasi model</a>
+</div>
+
+<div class="metric-grid">
+  <div class="metric-card">
+    <div class="metric-card__label">Total pengajuan</div>
+    <div class="metric-card__value">{{ total }}</div>
+    <div class="metric-card__sub">Seluruh status · {{ model_aktif }} model aktif</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-card__label">Pengajuan Selesai</div>
+    <div class="metric-card__value">{{ metrik.n }}</div>
+    <div class="metric-card__sub">Dipakai untuk menghitung MAE dan MAPE</div>
+  </div>
+  <div class="metric-card metric-card--accent">
+    <div class="metric-card__label">MAE (Selesai)</div>
+    <div class="metric-card__value">{{ metrik.mae|rupiah if metrik.mae is not none else '—' }}</div>
+    <div class="metric-card__sub">Rata-rata selisih mutlak estimasi vs harga akhir</div>
+  </div>
+  <div class="metric-card metric-card--accent">
+    <div class="metric-card__label">MAPE (Selesai)</div>
+    <div class="metric-card__value">{{ ('%.2f'|format(metrik.mape)) ~ '%' if metrik.mape is not none else '—' }}</div>
+    <div class="metric-card__sub">
+      {% if metrik.mape is not none %}
+      Target ≤ 10% (usulan) · {{ 'tercapai' if metrik.mape <= 10 else 'belum tercapai' }}
+      {% else %}
+      Belum ada pengajuan Selesai
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="two-col">
+  <section class="admin-card" aria-labelledby="status-chart-title">
+    <h2 class="admin-card__title" id="status-chart-title">Jumlah pengajuan per status</h2>
+    <div class="bar-list">
+      {% for s in STATUSES %}
+      <div class="bar-row">
+        <span class="bar-row__label">{{ STATUS_LABELS[s] }}</span>
+        <span class="bar-track" role="img" aria-label="{{ STATUS_LABELS[s] }}: {{ counts[s] }} pengajuan">
+          <span class="bar-fill bar-fill--{{ s }}" style="width: {{ (counts[s] / max_status * 100)|round(1) }}%"></span>
+        </span>
+        <span class="bar-row__value">{{ counts[s] }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="admin-card" aria-labelledby="kategori-chart-title">
+    <h2 class="admin-card__title" id="kategori-chart-title">Jumlah pengajuan per kategori</h2>
+    {% if total %}
+    <div class="bar-list">
+      {% for k, n in per_kat.items() %}
+      <div class="bar-row">
+        <span class="bar-row__label">{{ k }}</span>
+        <span class="bar-track" role="img" aria-label="{{ k }}: {{ n }} pengajuan">
+          <span class="bar-fill bar-fill--kategori" style="width: {{ (n / max_kat * 100)|round(1) }}%"></span>
+        </span>
+        <span class="bar-row__value">{{ n }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="admin-note" style="margin-top:0">Belum ada pengajuan untuk ditampilkan.</p>
+    {% endif %}
+    <p class="admin-note">Kategori mengikuti data perangkat yang tersimpan saat pengajuan dibuat, sehingga perubahan model tidak memengaruhi riwayat.</p>
+  </section>
+</div>
+
+<section class="admin-card" aria-labelledby="selesai-title" style="margin-top:18px">
+  <div class="admin-card__head">
+    <h2 class="admin-card__title" id="selesai-title">Pengajuan Selesai: estimasi vs harga akhir</h2>
+    {% if metrik.n %}
+    <span class="badge {{ 'badge--warning' if metrik.selisih_besar else 'badge--success' }}">{{ metrik.selisih_besar }} dari {{ metrik.n }} selisih &gt; 10%</span>
+    {% endif %}
+  </div>
+  {% if selesai_detail %}
+  <div class="table-wrap table-wrap--compact">
+    <table>
+      <caption class="sr-only">Perbandingan estimasi dan harga akhir untuk pengajuan berstatus Selesai</caption>
+      <thead>
+        <tr>
+          <th scope="col">Kode</th>
+          <th scope="col">Perangkat</th>
+          <th scope="col" class="num">Estimasi</th>
+          <th scope="col" class="num">Harga akhir</th>
+          <th scope="col" class="num">Selisih</th>
+          <th scope="col" class="num">% Selisih</th>
+          <th scope="col">Keterangan</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in selesai_detail %}
+        <tr>
+          <td class="cell-code"><a class="link-strong" href="{{ url_for('admin.detail_tradein', kode=d.kode) }}">{{ d.kode }}</a></td>
+          <td>{{ d.nama_model }} <span class="cell-sub">{{ d.varian }}</span></td>
+          <td class="num">{{ d.estimasi|rupiah }}</td>
+          <td class="num">{{ d.harga_akhir|rupiah }}</td>
+          <td class="num">{{ d.selisih|rupiah_signed }}</td>
+          <td class="num">{{ '%.2f'|format(d.persen) }}%</td>
+          <td>
+            {% if d.persen > 10 %}<span class="badge badge--warning">Selisih besar</span>
+            {% else %}<span class="badge badge--success">Dalam toleransi</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="admin-note">MAE = rata-rata |estimasi − harga akhir|. MAPE = rata-rata |estimasi − harga akhir| ÷ harga akhir × 100%. Hanya pengajuan berstatus Selesai yang dihitung (PRD DB-02).</p>
+  {% else %}
+  <p class="admin-note" style="margin-top:0">Belum ada pengajuan Selesai. Selesaikan pengajuan untuk melihat MAE dan MAPE di sini.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Login Pelanggan — Apple Trade-In Estimator{% endblock %}
+{% block meta_description %}Masuk sebagai pelanggan untuk mulai estimasi nilai tukar perangkat Anda.{% endblock %}
+{% block body_class %}page-login{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Login pelanggan</p>
+    <h1 class="page-hero__title">Masuk untuk mulai estimasi.</h1>
+    <p class="page-hero__lead">Isi nama, email, dan nomor telepon Anda. Data login disimpan agar Anda tidak perlu mengisi ulang saat kembali.</p>
+  </div>
+</section>
+
+<div class="container auth-public">
+  <div class="card auth-public__card">
+    <form method="post" action="{{ url_for('public.login') }}" novalidate id="customer-login-form">
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="form-field">
+        <label for="login-nama">Nama lengkap</label>
+        <input id="login-nama" name="nama" type="text" autocomplete="name" maxlength="80" required
+               value="{{ values.get('nama', '') }}"
+               aria-describedby="err-login-nama" {% if errors.get('nama') %}aria-invalid="true"{% endif %}>
+        <p class="field__error" id="err-login-nama">{{ errors.get('nama', '') }}</p>
+      </div>
+      <div class="form-field">
+        <label for="login-email">Email</label>
+        <input id="login-email" name="email" type="email" autocomplete="email" maxlength="120" required
+               value="{{ values.get('email', '') }}" placeholder="nama@contoh.test"
+               aria-describedby="err-login-email" {% if errors.get('email') %}aria-invalid="true"{% endif %}>
+        <p class="field__error" id="err-login-email">{{ errors.get('email', '') }}</p>
+      </div>
+      <div class="form-field">
+        <label for="login-telepon">Nomor telepon</label>
+        <input id="login-telepon" name="telepon" type="tel" autocomplete="tel" maxlength="20" required
+               value="{{ values.get('telepon', '') }}" placeholder="08xxxxxxxxxx"
+               aria-describedby="err-login-telepon" {% if errors.get('telepon') %}aria-invalid="true"{% endif %}>
+        <p class="field__error" id="err-login-telepon">{{ errors.get('telepon', '') }}</p>
+      </div>
+      <button type="submit" class="btn btn--primary btn--lg btn--block">Masuk &amp; mulai estimasi</button>
+      <p class="field__help">Sudah pernah masuk dengan email yang sama? Data akun Anda akan diperbarui dan langsung dilanjutkan ke halaman estimasi. Gunakan data dummy untuk demo.</p>
+    </form>
+    <div class="auth-public__alt">
+      <span>Hanya ingin memantau pengajuan?</span>
+      <a class="link-arrow" href="{{ url_for('public.lacak') }}">Lacak status dengan kode &amp; kontak
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

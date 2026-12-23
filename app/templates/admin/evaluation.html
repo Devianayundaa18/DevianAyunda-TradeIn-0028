@@ -1,0 +1,144 @@
+{% extends "admin/base.html" %}
+{% block title %}Evaluasi Model — Admin Apple Trade-In Estimator{% endblock %}
+{% block content %}
+<div class="admin-head">
+  <div>
+    <h1>Evaluasi model.</h1>
+    <p>Metrik pelatihan model regresi linear pada dataset dummy yang mengacu pada <strong>harga pasar bekas Apple Store per varian</strong> (diakses 23 Desember 2026), beserta contoh prediksi yang benar dan yang meleset. Nilai tukar tambah adalah simulasi akademik, bukan penawaran resmi.</p>
+  </div>
+  <a class="btn btn--secondary" href="{{ url_for('admin.dashboard') }}">Kembali ke dashboard</a>
+</div>
+
+{% if error %}
+<div class="alert alert--error" role="alert">
+  <span><strong>Model tidak tersedia.</strong> {{ error }} Jalankan ulang pelatihan: <code>python ml/generate_dataset.py</code> lalu <code>python ml/train_model.py</code>.</span>
+</div>
+{% endif %}
+
+{% if doc %}
+{% set m = doc.metrik %}
+<div class="metric-grid">
+  <div class="metric-card">
+    <div class="metric-card__label">MAE data uji</div>
+    <div class="metric-card__value">{{ m.mae|rupiah }}</div>
+    <div class="metric-card__sub">{{ m.n_test }} baris uji · MAE latih {{ m.mae_train|rupiah }} · dipakai sebagai rentang estimasi</div>
+  </div>
+  <div class="metric-card metric-card--accent">
+    <div class="metric-card__label">MAPE data uji</div>
+    <div class="metric-card__value">{{ '%.2f'|format(m.mape) }}%</div>
+    <div class="metric-card__sub">Target usulan ≤ 10% · {{ 'tercapai' if m.mape <= 10 else 'belum tercapai' }} (latih {{ '%.2f'|format(m.mape_train) }}%)</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-card__label">RMSE data uji</div>
+    <div class="metric-card__value">{{ m.rmse|rupiah }}</div>
+    <div class="metric-card__sub">R² = {{ '%.4f'|format(m.r2) }}</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-card__label">Dataset</div>
+    <div class="metric-card__value">{{ doc.dataset.baris }} <span style="font-size:14px;font-weight:500;color:var(--ink-2)">baris</span></div>
+    <div class="metric-card__sub">{{ doc.dataset.pembagian }} latih/uji · seed {{ doc.dataset.seed }}</div>
+  </div>
+</div>
+
+<section class="admin-card" aria-labelledby="info-model-title">
+  <h2 class="admin-card__title" id="info-model-title">Informasi model &amp; dataset</h2>
+  <dl class="kv-grid">
+    <div class="kv"><dt>Nama model</dt><dd>{{ doc.nama }} v{{ doc.versi }}</dd></div>
+    <div class="kv"><dt>Metode</dt><dd>{{ doc.metode }}</dd></div>
+    <div class="kv"><dt>Dilatih pada</dt><dd>{{ doc.dibuat_pada|waktu }}</dd></div>
+    <div class="kv"><dt>Sumber dataset</dt><dd>{{ doc.dataset.sumber }}</dd></div>
+    <div class="kv"><dt>Latih / uji</dt><dd>{{ m.n_train }} / {{ m.n_test }} baris</dd></div>
+    <div class="kv"><dt>Dasar harga</dt><dd>Harga pasar bekas varian</dd></div>
+    <div class="kv"><dt>Sumber harga</dt><dd>Apple Store (apple.com)</dd></div>
+    <div class="kv"><dt>Batas prediksi</dt><dd>Tidak negatif, tidak melebihi harga pasar bekas varian</dd></div>
+    <div class="kv"><dt>Rasio trade-in</dt><dd>± 85% dari harga pasar bekas untuk unit kondisi terbaik</dd></div>
+  </dl>
+  <p class="admin-note">{{ doc.dataset.catatan }} Kapasitas sudah tercermin pada harga pasar bekas tiap varian sehingga tidak dihitung dua kali. Koefisien disimpan di <code>ml/model.json</code> dan dibaca backend saat estimasi. Ganti berkas lalu muat ulang aplikasi untuk memakai model baru.</p>
+</section>
+
+<div class="example-grid" style="margin-top:18px">
+  <section class="admin-card" aria-labelledby="benar-title">
+    <h2 class="admin-card__title" id="benar-title">Contoh prediksi benar <span class="badge badge--success">Error terkecil</span></h2>
+    {% for e in doc.contoh_prediksi.benar %}
+    <article class="example-item">
+      <div class="example-item__head">
+        <span class="example-item__name">{{ e.nama_model }} <span class="muted" style="font-weight:400">· {{ e.varian or (e.kapasitas_gb ~ ' GB') }} · {{ e.kategori }}</span></span>
+        <span class="example-item__pct example-item__pct--good">Selisih {{ e.persen_selisih }}%</span>
+      </div>
+      <div class="example-item__grid">
+        <span>Aktual: <strong>{{ e.aktual|rupiah }}</strong></span>
+        <span>Prediksi: <strong>{{ e.prediksi|rupiah }}</strong></span>
+        <span>Selisih: <strong>{{ e.selisih|rupiah }}</strong></span>
+        <span>Harga bekas: <strong>{{ e.harga_dasar|rupiah }}</strong></span>
+        <span>Usia: <strong>{{ e.usia_bulan }} bln</strong> · {{ e.kapasitas_gb }} GB</span>
+        <span>Layar: <strong>{{ KONDISI_LAYAR[e.kondisi_layar] }}</strong></span>
+        <span>Bodi: <strong>{{ KONDISI_BODI[e.kondisi_bodi] }}</strong></span>
+        {% if e.kategori == 'iPhone' %}<span>Kamera: <strong>{{ KONDISI_KAMERA.get(e.kondisi_kamera, 'Mulus') }}</strong></span>{% endif %}
+        <span>Battery health: <strong>{{ e.battery_health }}%</strong></span>
+        <span>Kelengkapan: <strong>{{ KELENGKAPAN.get(e.kelengkapan, 'Tidak lengkap') }}</strong></span>
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+
+  <section class="admin-card" aria-labelledby="meleset-title">
+    <h2 class="admin-card__title" id="meleset-title">Contoh prediksi meleset <span class="badge badge--warning">Error terbesar</span></h2>
+    {% for e in doc.contoh_prediksi.meleset %}
+    <article class="example-item">
+      <div class="example-item__head">
+        <span class="example-item__name">{{ e.nama_model }} <span class="muted" style="font-weight:400">· {{ e.varian or (e.kapasitas_gb ~ ' GB') }} · {{ e.kategori }}</span></span>
+        <span class="example-item__pct example-item__pct--bad">Selisih {{ e.persen_selisih }}%</span>
+      </div>
+      <div class="example-item__grid">
+        <span>Aktual: <strong>{{ e.aktual|rupiah }}</strong></span>
+        <span>Prediksi: <strong>{{ e.prediksi|rupiah }}</strong></span>
+        <span>Selisih: <strong>{{ e.selisih|rupiah }}</strong></span>
+        <span>Harga bekas: <strong>{{ e.harga_dasar|rupiah }}</strong></span>
+        <span>Usia: <strong>{{ e.usia_bulan }} bln</strong> · {{ e.kapasitas_gb }} GB</span>
+        <span>Layar: <strong>{{ KONDISI_LAYAR[e.kondisi_layar] }}</strong></span>
+        <span>Bodi: <strong>{{ KONDISI_BODI[e.kondisi_bodi] }}</strong></span>
+        {% if e.kategori == 'iPhone' %}<span>Kamera: <strong>{{ KONDISI_KAMERA.get(e.kondisi_kamera, 'Mulus') }}</strong></span>{% endif %}
+        <span>Battery health: <strong>{{ e.battery_health }}%</strong></span>
+        <span>Kelengkapan: <strong>{{ KELENGKAPAN.get(e.kelengkapan, 'Tidak lengkap') }}</strong></span>
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+</div>
+
+<section class="admin-card" aria-labelledby="koef-title" style="margin-top:18px">
+  <h2 class="admin-card__title" id="koef-title">Koefisien model</h2>
+  <div class="table-wrap table-wrap--compact">
+    <table>
+      <caption class="sr-only">Koefisien regresi linear per fitur</caption>
+      <thead>
+        <tr><th scope="col">Fitur</th><th scope="col">Nama teknis</th><th scope="col" class="num">Koefisien</th></tr>
+      </thead>
+      <tbody>
+        {% for f in fitur_rows %}
+        <tr>
+          <td>{{ f.label }}</td>
+          <td><code>{{ f.nama }}</code></td>
+          <td class="num">{{ '%.6f'|format(f.koefisien) }}</td>
+        </tr>
+        {% endfor %}
+        <tr>
+          <td><strong>Intercept</strong></td>
+          <td><code>intercept</code></td>
+          <td class="num"><strong>{{ '%.6f'|format(doc.intercept) }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="admin-note">Fitur adalah <strong>harga pasar bekas varian</strong> dikalikan variabel kondisi yang dinormalisasi (usia ÷ 120, kapasitas relatif terhadap kategori, kondisi ÷ 3, 1 − battery health/100, dan ketidaklengkapan). Koefisien usia/layar/bodi/baterai/kelengkapan negatif berarti menurunkan nilai. Prediksi akhir dihitung backend: <code>intercept + Σ(koefisien × fitur)</code>, lalu dibatasi antara 0 dan harga pasar bekas varian.</p>
+</section>
+
+<section class="admin-card" aria-labelledby="latih-title" style="margin-top:18px">
+  <h2 class="admin-card__title" id="latih-title">Melatih ulang model</h2>
+  <p class="admin-note" style="margin-top:0">Jalankan dari folder proyek:</p>
+  <pre style="background:var(--bg);padding:14px 16px;border-radius:12px;overflow-x:auto;font-family:var(--mono);font-size:13px;margin:10px 0 0"><code>python ml/generate_dataset.py
+python ml/train_model.py</code></pre>
+  <p class="admin-note">Perintah kedua mencetak MAE dan MAPE lalu menulis ulang <code>ml/model.json</code>. Backend membaca ulang berkas saat berubah, sehingga estimasi berikutnya memakai model baru.</p>
+</section>
+{% endif %}
+{% endblock %}

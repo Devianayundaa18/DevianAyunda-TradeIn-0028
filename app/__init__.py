@@ -1,0 +1,157 @@
+"""Apple Trade-In Estimator — aplikasi Flask (demo store fiktif, data dummy)."""
+from __future__ import annotations
+
+import os
+import secrets
+from datetime import timedelta
+from pathlib import Path
+
+from flask import Flask, jsonify, render_template, request
+
+from ml.catalog import (
+    KELENGKAPAN,
+    KONDISI_BODI,
+    KONDISI_KAMERA,
+    KONDISI_LAYAR,
+    SUMBER_DATA,
+    TANGGAL_DATA,
+)
+
+from . import db
+from .estimator import ModelStore
+from .ratelimit import RateLimiter
+from .timeutil import format_wita, to_datetime_local
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+INSTANCE_DIR = BASE_DIR / "instance"
+
+
+def _secret_key() -> str:
+    env = os.environ.get("SECRET_KEY")
+    if env:
+        return env
+    key_file = INSTANCE_DIR / "secret.key"
+    if key_file.exists():
+        return key_file.read_text(encoding="utf-8").strip()
+    key = secrets.token_hex(32)
+    key_file.write_text(key, encoding="utf-8")
+    return key
+
+
+def format_rupiah(value) -> str:
+    if value is None:
+        return "—"
+    try:
+        n = int(round(float(value)))
+    except (TypeError, ValueError):
+        return "—"
+    return "Rp " + f"{abs(n):,}".replace(",", ".") if n >= 0 else "−Rp " + f"{abs(n):,}".replace(",", ".")
+
+
+def format_rupiah_signed(value) -> str:
+    if value is None:
+        return "—"
+    n = int(round(float(value)))
+    sign = "−" if n < 0 else ("+" if n > 0 else "")
+    return f"{sign}Rp {abs(n):,}".replace(",", ".")
+
+
+def create_app(config: dict | None = None) -> Flask:
+    app = Flask(__name__, instance_path=str(INSTANCE_DIR))
+    INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
+
+    app.config.update(
+        SECRET_KEY=_secret_key(),
+        DATABASE=str(INSTANCE_DIR / "tradein.sqlite"),
+        MODEL_PATH=str(BASE_DIR / "ml" / "model.json"),
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        # SEC-02: aktifkan Secure di produksi (HTTPS) lewat env COOKIE_SECURE=1.
+        SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "0") == "1",
+        # Cookie sesi 30 hari agar login pelanggan tersimpan; sesi admin tetap
+        # dibatasi 8 jam tidak aktif oleh pemeriksaan server di routes_admin.
+        PERMANENT_SESSION_LIFETIME=timedelta(days=30),
+        MAX_CONTENT_LENGTH=64 * 1024,
+        SEED_CATALOG=True,
+        SEED_DEMO=True,
+    )
+    if config:
+        app.config.update(config)
+    app.json.ensure_ascii = False
+
+    app.extensions["model_store"] = ModelStore(app.config["MODEL_PATH"])
+    app.extensions["limiter"] = RateLimiter(max_attempts=5, window_seconds=300)
+    app.extensions["login_limiter"] = RateLimiter(max_attempts=10, window_seconds=300)
+
+    # Filter & global template
+    app.jinja_env.filters["rupiah"] = format_rupiah
+    app.jinja_env.filters["rupiah_signed"] = format_rupiah_signed
+    app.jinja_env.filters["waktu"] = format_wita
+    app.jinja_env.filters["waktu_input"] = to_datetime_local
+    app.jinja_env.globals.update(
+        STATUS_LABELS=db.STATUS_LABELS,
+        STATUSES=db.STATUSES,
+        KONDISI_LAYAR=KONDISI_LAYAR,
+        KONDISI_BODI=KONDISI_BODI,
+        KONDISI_KAMERA=KONDISI_KAMERA,
+        KELENGKAPAN=KELENGKAPAN,
+        SUMBER_DATA=SUMBER_DATA,
+        TANGGAL_DATA=TANGGAL_DATA,
+    )
+
+    with app.app_context():
+        db.init_db()
+        if app.config.get("SEED_CATALOG", True):
+            db.seed_catalog_and_admin()
+        if app.config.get("SEED_DEMO", True):
+            from .seed import seed_demo_tradeins
+
+            seed_demo_tradeins()
+
+    from .routes_admin import bp as admin_bp
+    from .routes_api import bp as api_bp
+    from .routes_public import bp as public_bp
+
+    app.register_blueprint(public_bp)
+    app.register_blueprint(api_bp)
+    app.register_blueprint(admin_bp)
+    from .routes_admin import _csrf_token
+
+    app.jinja_env.globals["csrf_token"] = _csrf_token
+
+    @app.after_request
+    def security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+            "script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'self'; "
+            "form-action 'self'; frame-ancestors 'none'",
+        )
+        response.headers.setdefault("Cache-Control", "no-store")
+        return response
+
+    @app.errorhandler(404)
+    def not_found(_err):
+        if request.path.startswith("/api/"):
+            return jsonify(error={"code": "TIDAK_DITEMUKAN", "message": "Sumber daya tidak ditemukan."}), 404
+        return render_template("error.html", kode=404, judul="Halaman tidak ditemukan",
+                               pesan="Alamat yang Anda buka tidak tersedia atau sudah dipindahkan."), 404
+
+    @app.errorhandler(413)
+    def too_large(_err):
+        if request.path.startswith("/api/"):
+            return jsonify(error={"code": "TERLALU_BESAR", "message": "Permintaan terlalu besar."}), 413
+        return render_template("error.html", kode=413, judul="Permintaan terlalu besar",
+                               pesan="Data yang dikirim melebihi batas yang diizinkan."), 413
+
+    @app.errorhandler(500)
+    def server_error(_err):
+        if request.path.startswith("/api/"):
+            return jsonify(error={"code": "KESALAHAN_SERVER", "message": "Terjadi kesalahan pada server. Silakan coba lagi."}), 500
+        return render_template("error.html", kode=500, judul="Terjadi kesalahan",
+                               pesan="Terjadi kesalahan pada server. Silakan coba beberapa saat lagi."), 500
+
+    return app
