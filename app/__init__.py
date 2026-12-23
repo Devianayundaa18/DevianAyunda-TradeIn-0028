@@ -25,6 +25,15 @@ from .timeutil import format_wita, to_datetime_local
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+def _on_vercel() -> bool:
+    return bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
+
+
+def _serverless_storage_warning() -> bool:
+    """True bila berjalan di Vercel tanpa penyimpanan bersama (KV/Upstash)."""
+    return _on_vercel() and not shared_store.enabled()
+
+
 def _instance_dir() -> Path:
     """Folder data runtime: lokal `instance/`, di Vercel serverless memakai `/tmp`
     karena filesystem proyek bersifat read-only (hanya /tmp yang dapat ditulis)."""
@@ -123,6 +132,7 @@ def create_app(config: dict | None = None) -> Flask:
         KELENGKAPAN=KELENGKAPAN,
         SUMBER_DATA=SUMBER_DATA,
         TANGGAL_DATA=TANGGAL_DATA,
+        serverless_storage_warning=_serverless_storage_warning,
     )
 
     # Penyimpanan bersama opsional (Vercel KV / Upstash Redis): tarik database
@@ -201,6 +211,13 @@ def create_app(config: dict | None = None) -> Flask:
     def not_found(_err):
         if request.path.startswith("/api/"):
             return jsonify(error={"code": "TIDAK_DITEMUKAN", "message": "Sumber daya tidak ditemukan."}), 404
+        if request.path.startswith("/admin/pengajuan/") and _serverless_storage_warning():
+            return render_template(
+                "error.html", kode=404, judul="Pengajuan tidak ditemukan di instance ini",
+                pesan="Data pelanggan tersimpan di instance serverless lain karena penyimpanan bersama "
+                      "(Vercel KV / Upstash Redis) belum terhubung ke project ini. Hubungkan Storage "
+                      "Redis/KV di Vercel, lalu redeploy agar data pelanggan dan admin realtime.",
+            ), 404
         return render_template("error.html", kode=404, judul="Halaman tidak ditemukan",
                                pesan="Alamat yang Anda buka tidak tersedia atau sudah dipindahkan."), 404
 
